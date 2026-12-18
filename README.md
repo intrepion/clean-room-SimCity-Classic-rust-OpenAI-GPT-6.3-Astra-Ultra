@@ -173,3 +173,22 @@ In PowerShell use the following.
 ```powershell
 foreach ($ui in 'raw','no-ui','gpui','egui','slint','iced') { cargo clean --manifest-path "desktop/$ui/Cargo.toml" }
 ```
+
+## Play on Android
+
+On x86-64 Linux or macOS install Rustup, Temurin 27.0.1.1+4 and the [Android command-line tools](https://developer.android.com/studio#command-tools). Set `JAVA_HOME` and `ANDROID_HOME` to the JDK and SDK. Connect an ARM64 or x86-64 device with USB debugging enabled or launch an emulator with API 29 or newer. Use Bash from the repository root.
+
+```bash
+cd mobile/android
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+sdkmanager 'platform-tools' 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;30.0.16248370'
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
+./build-native.sh
+./gradlew --no-daemon testDebugUnitTest assembleDebug
+adb devices
+adb install -r build/outputs/apk/debug/*.apk
+adb shell am start -n org.ebbstreet.game/.MainActivity
+cd ../..
+```
+
+Rebuild the shared library after Rust changes. [Android](docs/android.md) covers additional device checks and host limitations. The [native interface](docs/native.md) describes the command and image formats, ownership, host tests and copy costs.

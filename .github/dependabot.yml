@@ -12,3 +12,7 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+  - package-ecosystem: gradle
+    directory: /mobile/android
+    schedule:
+      interval: weekly
