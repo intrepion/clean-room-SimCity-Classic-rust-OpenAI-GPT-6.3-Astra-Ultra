@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ebbstreet · Bellwether Cut</title>
+<style>
+:root { color: #173437; background: #f5f1e8; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+body { max-width: 62rem; margin: auto; padding: clamp(1rem, 4vw, 3rem) }
+h1 { margin: .2rem 0; font: bold clamp(2.2rem, 7vw, 4rem)/1.1 Georgia, serif; letter-spacing: -.045em }
+small { color:#146463; font-weight: 750; letter-spacing:.16em; text-transform: uppercase }
+p, caption { margin: .6rem 0; color: #455f5e }
+nav, #keys { display: flex; flex-wrap:wrap; gap:.4rem 1rem; margin: 1.5rem 0 .9rem }
+button { cursor: pointer; color: inherit; border: 1px solid #a2afaa; border-radius:2rem; background: transparent; padding: .45em 1em; font: inherit; font-weight: 650 }
+button[aria-pressed=true] { color:white; background:#163e40; border-color:#163e40 }
+section { background: #fffdf9; border: 1px solid #dedbd1; border-radius:1rem; padding:clamp(.8rem,3vw,1.7rem) }
+h2 { margin:0; font: bold 1.55rem Georgia, serif }
+#bars { height: 12rem; border-block:1px solid #dad9cd; display:flex; align-items:end; gap: .9%; background:linear-gradient(#edece5 1px, transparent 1px) 0 0/100% 25% }
+#bars div { flex:1; height:100%; display:flex; align-items:end; gap:7% }
+i { background:#13726f; flex:1; min-height:1px; border-radius: .2rem .2rem 0 0 }
+i:nth-child(2) { background:#c65e2d }
+#keys b { border-left:.65rem solid #13726f; padding-left:.5em }
+#keys b:nth-child(2) { border-color:#c65e2d }
+#axes { display:flex; justify-content:space-between; font-size:.85rem }
+table { width: 100%; border-collapse:collapse }
+td, th { padding:.45em; border-bottom:1px solid #dfddd6; text-align:right }
+th:first-child, caption { text-align:left }
+details { margin-top:1rem }
+summary { cursor: pointer; font-weight:650 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.scroll { overflow:auto }
+</style>
+<small>Ebbstreet &nbsp; / &nbsp; Headless research</small>
+<h1>Bellwether Cut</h1>
+<p id="protocol"></p>
+<nav aria-label="Workload"></nav>
+<section>
+<h2 id="title"></h2>
+<p id="change" role="status"></p>
+<div id="keys"></div>
+<div id="bars" aria-hidden="true"></div>
+<div id="axes"><span>Run 1</span><span id="scale"></span><span>Run 21</span></div>
+<div class="scroll"><table id="stats"></table></div>
+<details><summary>All process observations</summary><table id="samples"></table></details>
+</section>
+<p>Times are batch averages in nanoseconds per operation. Lower is faster. The interval estimates the population median under independent sampling. With 21 observations p99 and p99.9 both select the maximum.</p>
+<details><summary>Machine and build</summary><pre id="machine"></pre></details>
+<noscript>Enable local JavaScript to explore the chart or read summary.json for the measurements.</noscript>
+<script id="data" type="application/json">%%DATA%%</script>
+<script>
+const el = id => document.getElementById(id)
+const runs = JSON.parse(el("data").textContent)
+const [first] = runs[0]
+const names = { simulate: "Simulation", save: "Save", load: "Load" }
+const fmt = value => value.toLocaleString("en-US", { maximumFractionDigits: 2 })
+function add(parent, tag, label) {
+  const node = document.createElement(tag)
+  node.textContent = label
+  parent.append(node)
+  return node
+}
+el("protocol").textContent = `Ferry at tick 0 · seed ${first.scenario.seed} · ${fmt(first.scenario.ticks)} ticks · ${first.classification}`
+el("machine").textContent = JSON.stringify(first.environment, null, 2)
+const labels = runs.map(([data], index) => {
+  const label = `${index ? "B" : "A"} · ${data.revision?.slice(0, 10) ?? "unknown"}${data.dirty ? " (modified)" : ""}`
+  add(el("keys"), "b", label)
+  return label
+})
+function table(id, heading, rows) {
+  const target = el(id)
+  target.replaceChildren()
+  const top = target.insertRow()
+  for (const item of [heading, ...labels]) add(top, "th", item).scope = "col"
+  for (const [key, values] of rows) {
+    const row = target.insertRow()
+    add(row, "th", key).scope = "row"
+    values.forEach(value => add(row, "td", value))
+  }
+}
+function show(index) {
+  const { name, operations } = first.series[index]
+  const times = runs.map(([data]) => data.series[index].batch_ns.map(t => t / operations))
+  const stats = runs.map(([, results]) => results[index])
+  const high = Math.max(...times.flat())
+  const values = key => stats.map(s => fmt(s[key]))
+  document.querySelectorAll("button").forEach((button, i) => button.setAttribute("aria-pressed", i === index))
+  el("title").textContent = `${names[name]} · ${operations} operations per batch`
+  el("change").textContent = stats.length === 2
+    ? `Median time change from A to B · ${fmt(100 * (stats[1].median_ns / stats[0].median_ns - 1))}%`
+    : `Median · ${values("median_ns")[0]} ns per operation`
+  el("scale").textContent = `0 to ${fmt(high)} ns/op`
+  el("bars").replaceChildren()
+  times[0].forEach((_, i) => {
+    const pair = add(el("bars"), "div", "")
+    times.forEach((group, j) => {
+      const bar = add(pair, "i", "")
+      bar.style.height = 100 * group[i] / high + "%"
+      bar.title = `${labels[j]} · Run ${i+1} · ${fmt(group[i])} ns/op`
+    })
+  })
+  table("stats", "Metric", [
+    ["Median (ns)", values("median_ns")],
+    ["97.34% interval (ns)", stats.map(s => s.median_interval_ns.map(fmt).join(" – "))],
+    ["Mean (ns)", values("mean_ns")], ["Sample variance (ns²)", values("variance_ns2")],
+    ["p95 (ns)", values("p95_ns")], ["p99 and p99.9 (ns)", values("p99_ns")],
+  ])
+  table("samples", "Run", times[0].map((_, i) => [i+1, times.map(t => fmt(t[i]))]))
+}
+first.series.forEach(({name}, i) => {
+  const button = add(document.querySelector("nav"), "button", names[name])
+  button.onclick = () => show(i)
+})
+show(0)
+</script>
+</html>

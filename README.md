@@ -58,3 +58,25 @@ cargo mutants --workspace -j 2
 ```
 
 Use `cargo clean` in the root workspace to remove its generated build directory. Keep saves and measurements outside build directories. If the pinned Rust target is missing, run `rustup target add --toolchain 1.100.1 wasm32-unknown-unknown`.
+
+## Reproduce the headless measurements
+
+Run these commands from the repository root. Each output directory must be new. The first `run` command executes the complete supported suite. The next three isolate each workload.
+
+```sh
+cargo test --locked --manifest-path research/Cargo.toml
+cargo run --release --locked --manifest-path research/Cargo.toml -- run results/run-a
+cargo run --release --locked --manifest-path research/Cargo.toml -- run results/simulation simulate
+cargo run --release --locked --manifest-path research/Cargo.toml -- run results/encode save
+cargo run --release --locked --manifest-path research/Cargo.toml -- run results/decode load
+```
+
+Repeat the full run on the second revision with the same hardware, compiler, power settings and flags. From the same checkout after switching revisions, or with absolute paths to both result directories, run the following.
+
+```sh
+cargo run --release --locked --manifest-path research/Cargo.toml -- run results/run-b
+cargo run --release --locked --manifest-path research/Cargo.toml -- compare results/run-a results/run-b results/compare.html
+cargo clean --manifest-path research/Cargo.toml
+```
+
+Open `results/run-a/report.html` or `results/compare.html` directly in a browser. Raw samples and environment fields are in `results.json`. Cleaning the benchmark build leaves those results intact. See [methodology and limits](docs/benchmarks.md). Graphics, network, device power and build-time comparisons remain unmeasured. The scheduled hosted run is a smoke test. It cannot set performance regression limits.

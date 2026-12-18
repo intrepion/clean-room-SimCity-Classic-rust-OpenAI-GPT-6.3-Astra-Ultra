@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ebbstreet-research"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+ebbstreet-engine = { path = "../crates/engine" }
