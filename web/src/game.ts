@@ -113,7 +113,10 @@ async function start() {
     const playing = game.result() === undefined;
 
     game.advance(steps);
-    if (playing && game.result() !== undefined) play(false);
+    if (playing && game.result() !== undefined) {
+      accumulator = 0;
+      play(false);
+    }
     if (crossed) update();
     clock();
   }

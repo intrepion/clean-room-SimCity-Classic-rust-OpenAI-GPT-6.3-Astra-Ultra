@@ -1,5 +1,5 @@
 //! The browser schedules steps. The shared engine owns all game decisions.
-use ebbstreet_engine::{City, Command, Crossing, HOMES_COST, SHIFT_TICKS, Tide};
+use ebbstreet_engine::{City, Command, Crossing, DEADLINE, HOMES_COST, SHIFT_TICKS, Tide};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -12,7 +12,12 @@ impl Game {
     }
 
     pub fn advance(&mut self, steps: u32) {
-        self.0.advance(u64::from(steps));
+        // The challenge deadline is a hard stop even if a slow frame requested more ticks.
+        let mut count = u64::from(steps);
+        if self.0.tick() < DEADLINE {
+            count = count.min(DEADLINE - self.0.tick());
+        }
+        self.0.advance(count);
     }
 
     pub fn remaining(&self) -> u32 {

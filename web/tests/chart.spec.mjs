@@ -132,3 +132,21 @@ test('a phone and desktop can plan from a single screen width and consult the fi
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+test('slow frames at 16× still pause at the exact challenge tick', async ({ page }) => {
+  const noon = new Date('2026-12-18T12:00:00Z');
+  await page.clock.install({ time: noon });
+  await page.goto(process.env.BASE_PATH || '/');
+  await page.getByRole('button', { name: 'Passenger ferry' }).click();
+  await page.getByRole('button', { name: 'Build', exact: true }).click();
+  const next = page.getByRole('button', { name: 'Next tide' });
+  for (let i = 0; i < 19; i++) await next.click();
+  await page.getByRole('button', { name: '16×' }).click();
+  await page.clock.pauseAt(new Date(noon.getTime() + 60000));
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await page.clock.fastForward(1000);
+  await page.clock.fastForward(1000);
+  await expect(page.getByText('Challenge complete')).toBeVisible();
+  await page.getByRole('button', { name: 'Saves', exact: true }).click();
+  await expect(page.getByText('State 76fa8d44ed996bd5 · Tick 6000')).toBeVisible({ timeout: 1500 });
+});
