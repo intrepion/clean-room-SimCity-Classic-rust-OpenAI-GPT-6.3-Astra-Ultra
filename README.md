@@ -1,10 +1,12 @@
 # Ebbstreet
 
-At low tide, walk to the bakery. At high tide, bring the flour by boat.
+Lay streets by the river, zone neighborhoods and watch a small town grow.
 
 An original city builder and a reproducible study of simulation and UI trade-offs. [Design](docs/design.md) · [Glossary](GLOSSARY.md) · [Testing](docs/testing.md) · [Provenance](docs/provenance.md)
 
-Start with the [browser game](#play-in-the-browser) or the [desktop game](#play-on-desktop). The current build includes Bellwether Cut. The wider sandbox, extra scenarios and later UI studies are planned. See [first measurements](docs/first-study.md) and [run the complete study](#run-the-complete-supported-study).
+Start with the [browser game](#play-in-the-browser) or the [desktop game](#play-on-desktop). The browser and raw wgpu desktop client open the [city sandbox](docs/town-rules.md). The other desktop toolkits, native mobile clients, network play and benchmark replays still use the Bellwether Cut challenge. See [first measurements](docs/first-study.md) and [run the complete study](#run-the-complete-supported-study).
+
+![A street across the river connects a new neighborhood of homes and shops to the starter town.](docs/images/river-town.png)
 
 Install [Rust through rustup](https://rustup.rs/), a system linker and Git. Windows needs the MSVC C++ build tools, macOS needs Xcode command line tools and Debian/Ubuntu needs build-essential.
 
@@ -15,7 +17,7 @@ cargo test --workspace --locked
 cargo check --workspace --locked --target wasm32-unknown-unknown
 ```
 
-Rustup reads rust-toolchain.toml on the first Cargo command. This is the first playable scenario in the [implementation milestones](https://github.com/intrepion/clean-room-SimCity-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones).
+Rustup reads rust-toolchain.toml on the first Cargo command. Follow the [implementation milestones](https://github.com/intrepion/clean-room-SimCity-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones).
 
 ## Check a city without a display
 
@@ -115,9 +117,15 @@ cargo run --release --locked --manifest-path desktop/raw/Cargo.toml
 cargo run --release --locked --manifest-path desktop/no-ui/Cargo.toml
 ```
 
-The first opens the playable game paused. Select Ferry or Homes and press Space to run. Click the cards or use 1–5 to build, period for a single tick and plus or minus to change speed. Press S to save and R twice to restart. The second command presents the same harbor without controls and exits after the ferry replay. The graphical baseline needs a display. Use the headless executable on a machine without one.
+The first opens a starter city paused. Press Space or click Play to watch the vacant zones fill. Try dragging Bridge across the three water squares at the east end of the main street, extending it with Road, then placing Homes beside it. Inspect a building to see what it needs. Press S to make a new local save. See [raw desktop controls](docs/raw-town.md) for shortcuts and advice on starting from scratch.
+
+The second command shows Bellwether Cut without controls and exits after the ferry replay. The graphical baseline needs a display. Use the headless executable on a machine without one.
 
 ```sh
+# Start on empty land, resume a sandbox save, or open the original challenge.
+cargo run --release --locked --manifest-path desktop/raw/Cargo.toml -- --seed 42
+cargo run --release --locked --manifest-path desktop/raw/Cargo.toml -- --town starter.json
+cargo run --release --locked --manifest-path desktop/raw/Cargo.toml -- --challenge
 cargo run --locked --manifest-path desktop/raw/Cargo.toml -- --load fixtures/ferry-v1.json
 cargo run --locked --manifest-path desktop/raw/Cargo.toml -- --replay 6000
 cargo run --locked --manifest-path desktop/no-ui/Cargo.toml -- --replay 6000
@@ -140,7 +148,7 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-Open the printed localhost address. Select **Ferry** to preview how many workers reach the bakery at each tide. Choose **Build** and then **Play**. Use **Next tide** to settle a shift instantly. The book icon explains the economy. The game begins paused. Use **Saves** to save a copy, load, export or import. No server account is needed. For offline use, visit the production build once and let its service worker finish installing. Keep the same URL. Export before clearing browser data.
+Open the printed localhost address. Choose **New city → Start empty** to build from scratch. Drag out a road, place a power station beside it and zone Homes along the street. Press **Play**. Add shops and industry for jobs. Try the book button for controls and **Inspect** to explain growth. The **Bellwether Cut** link opens the separate bakery challenge. The game begins paused. Use **Saves** to save a copy, load, export or import. No server account is needed. For offline use, visit the production build once and let its service worker finish installing. Keep the same URL. Export before clearing browser data.
 
 For development use `npm run dev`. Rebuild the Wasm bundle with `npm run wasm` after editing Rust. To test from `web/` after the production build, use the following.
 

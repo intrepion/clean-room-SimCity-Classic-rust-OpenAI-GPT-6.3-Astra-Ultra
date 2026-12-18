@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test('the harbor opens at its configured project path', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await expect(page.getByRole('heading', { name: 'Bellwether Cut' })).toBeVisible();
 });
 
 test('after the first visit the project can open offline', async ({ page, context }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 12000 }).toBe(true);
   await context.setOffline(true);
   await page.reload();
@@ -16,7 +16,7 @@ test('after the first visit the project can open offline', async ({ page, contex
 });
 
 test('paused stepping reaches the next tide without losing a tick', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await expect(page.getByText('Low tide', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Step one tick' }).click();
   await expect(page.getByLabel('Tide changes in')).toHaveText('29.9s');
@@ -26,7 +26,7 @@ test('paused stepping reaches the next tide without losing a tick', async ({ pag
 });
 
 test('accelerated play crosses tides and space returns to pause', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await page.getByRole('button', { name: '16×' }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('heading', { name: 'Bellwether Cut' }).click();
@@ -37,7 +37,7 @@ test('accelerated play crosses tides and space returns to pause', async ({ page 
 
 test('WebGL2 fallback draws water and land in the shared Rust chart', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   const canvas = page.getByRole('img', { name: 'Harbor chart' });
   await expect(canvas).toBeVisible({ timeout: 12000 });
   await expect.poll(async () => {
@@ -58,7 +58,7 @@ test('WebGL2 fallback draws water and land in the shared Rust chart', async ({ p
 });
 
 test('a ferry preview shows both crews before spending, and can be cancelled', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   const ferry = page.getByRole('button', { name: 'Passenger ferry' });
   await ferry.click();
   await expect(page.getByLabel('Low tide workers')).toHaveText('6');
@@ -75,7 +75,7 @@ test('a ferry preview shows both crews before spending, and can be cancelled', a
 });
 
 test('the ferry can meet both targets and keep playing after the deadline', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await page.getByRole('button', { name: 'Passenger ferry' }).click();
   await page.getByRole('button', { name: 'Build', exact: true }).click();
   const next = page.getByRole('button', { name: 'Next tide' });
@@ -91,7 +91,7 @@ test('the ferry can meet both targets and keep playing after the deadline', asyn
 });
 
 test('loading an earlier local save leaves both timelines available', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   const saves = page.getByRole('button', { name: 'Saves', exact: true });
   await saves.click();
   await page.getByRole('button', { name: 'Save a copy' }).click();
@@ -105,7 +105,7 @@ test('loading an earlier local save leaves both timelines available', async ({ p
 });
 
 test('a downloaded save restores portable progress, even after rejecting a damaged import', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await page.getByRole('button', { name: 'Next tide' }).click();
   await page.getByRole('button', { name: 'Saves', exact: true }).click();
   const downloaded = page.waitForEvent('download');
@@ -121,7 +121,7 @@ test('a downloaded save restores portable progress, even after rejecting a damag
 });
 
 test('a phone and desktop can plan from a single screen width and consult the field guide', async ({page}) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   for (const [width, height] of [[1280, 800], [390, 844], [320, 640]]) {
     await page.setViewportSize({ width, height });
     await page.getByRole('button', { name: 'Field guide' }).click();
@@ -136,7 +136,7 @@ test('a phone and desktop can plan from a single screen width and consult the fi
 test('slow frames at 16× still pause at the exact challenge tick', async ({ page }) => {
   const noon = new Date('2026-12-18T12:00:00Z');
   await page.clock.install({ time: noon });
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await page.getByRole('button', { name: 'Passenger ferry' }).click();
   await page.getByRole('button', { name: 'Build', exact: true }).click();
   const next = page.getByRole('button', { name: 'Next tide' });
@@ -152,7 +152,7 @@ test('slow frames at 16× still pause at the exact challenge tick', async ({ pag
 });
 
 test('tracing the bakery trip explains changes before buying a crossing', async ({ page }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   const pin = page.getByRole('button', { name: 'Bakery', exact: true });
   await expect(pin).toBeVisible({ timeout: 1500 });
   await pin.click();
@@ -173,7 +173,7 @@ test('tracing the bakery trip explains changes before buying a crossing', async 
 
 test('touching the ovens on a phone traces the route even after a resize', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   const pin = page.getByRole('button', { name: 'Bakery', exact: true });
   for (const [width, height] of [[390, 844], [844, 390]]) {
     await page.setViewportSize({ width, height });
@@ -189,7 +189,7 @@ test('touching the ovens on a phone traces the route even after a resize', async
 });
 
 test('the field guide opens the recorded studies offline without navigating away from play', async ({ page, context }) => {
-  await page.goto(process.env.BASE_PATH || '/');
+  await page.goto((process.env.BASE_PATH || '/') + 'challenge/');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 12000 }).toBe(true);
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Field guide' }).click();

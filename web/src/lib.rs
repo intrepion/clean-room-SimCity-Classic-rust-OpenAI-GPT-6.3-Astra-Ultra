@@ -1,4 +1,5 @@
 //! The browser schedules steps. The shared engine owns all game decisions.
+mod town;
 use ebbstreet_engine::{City, Command, Crossing, DEADLINE, HOMES_COST, SHIFT_TICKS, Tide};
 use wasm_bindgen::prelude::*;
 

@@ -204,7 +204,7 @@ async function start() {
     update();
     clock();
     draw();
-  });
+  }, Game, 'challenge');
   byId('step').onclick = () => jump(1);
   byId('skip').onclick = () => jump(game.remaining());
   byId('help').onclick = () => {

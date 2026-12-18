@@ -18,7 +18,8 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   const scope = self.registration.scope;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
-  const file = request.url.slice(scope.length).split('?')[0] || 'index.html';
+  const path = request.url.slice(scope.length).split('?')[0];
+  const file = path === '' || path.endsWith('/') ? path + 'index.html' : path;
   if (!assets.includes(file)) return;
   event.respondWith(caches.open(cacheName).then(async cache =>
     await cache.match(new URL(file, scope)) ?? fetch(request)

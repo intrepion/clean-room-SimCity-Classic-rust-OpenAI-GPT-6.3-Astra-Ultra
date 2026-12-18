@@ -1,4 +1,4 @@
-# Bellwether Cut in a browser
+# Ebbstreet in a browser
 
 Run the commands from a checkout with Rustup, Node 26.15.1 LTS and its bundled npm 11.21.3. The root toolchain file pins Rust and installs the browser target. Cargo and npm each have a lockfile under `web/`.
 
@@ -12,7 +12,15 @@ npm run preview -- --host 127.0.0.1
 
 Open the printed address. For development use `npm run dev`. Run `npm run wasm` again after editing Rust. Astro watches front-end files. The production build includes the service worker. Clear a stale local worker in your browser's developer tools when switching from preview to development on the same origin.
 
-## Play
+## Build a city
+
+Open the project root to continue developing a [starter town](town-rules.md), or choose **New city** and enter a seed to start with an empty 128 × 128 map. Maps always start paused. The arrow next to Play advances to the next month. Speed controls offer 1×, 4× and 16×. Use **Inspect** to follow a lot as it develops. Yellow lightning indicates missing power. Drag over the map with a tool to build continuous streets or zone several lots. A failed edit leaves the site and funds unchanged. A drag applies each valid tile independently.
+
+Use the wheel or + and − to change scale. Move with **Pan**, right-drag or Shift and the arrow keys. The marker button returns to the initial view. The number on each tool selects it from the keyboard. Use arrows to move the cursor and Enter to act. Escape selects Inspect. Space toggles play with focus on the map.
+
+The **Bellwether Cut** link below the map opens the challenge. Its lighthouse links back to the sandbox. Switching modes preserves a local copy of changed progress. The two modes have independent save lists. The challenge continues to use its original save keys. Open the matching mode before importing. A sandbox export also works with the raw desktop client's `--town` flag and the headless `town` command. Both maps need WebGPU or WebGL2 for graphics. A browser without either can still export stored cities.
+
+## Play Bellwether Cut
 
 The chart starts paused. Select a project under **Harbor works** to see the proposed map and forecast. **Build** buys it. **Cancel** or Escape discards the preview. Advancing time dismisses unbuilt plans. **Play** runs at the selected speed. Space toggles the clock when focus is outside a control. **Step** advances one tick. **Next tide** completes the current shift. Hiding the tab pauses time. The book button explains production, transport and victory conditions.
 
