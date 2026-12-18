@@ -1,0 +1,13 @@
+[package]
+name = "ebbstreet-headless"
+edition.workspace = true
+license.workspace = true
+version = "0.1.0"
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ebbstreet-engine = {path="../engine"}
+ebbstreet-storage = { path = "../storage" }

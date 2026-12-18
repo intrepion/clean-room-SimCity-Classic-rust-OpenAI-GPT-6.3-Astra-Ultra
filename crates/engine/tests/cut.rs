@@ -115,3 +115,196 @@ fn challenge_grades_at_cycle_ten_and_freezes_the_result_during_free_play() {
         assert_eq!(city.status(), expected);
     }
 }
+
+#[test]
+fn seed_42_ferry_fingerprint_matches_the_v1_integer_layout() {
+    let mut city = City::new(42);
+    city.apply(Command::Build(Crossing::Ferry)).unwrap();
+    city.advance(6000);
+    assert_eq!(
+        (city.money(), city.flour(), city.loaves(), city.shifts()),
+        (54, 44, 100, 20)
+    );
+    assert_eq!(city.hash(), 0x76fa_8d44_ed99_6bd5);
+}
+
+#[test]
+fn replay_respects_same_tick_order_and_omits_rejected_orders() {
+    let mut city = City::new(567);
+    city.advance(62);
+    city.apply(Command::Build(Crossing::Causeway)).unwrap();
+    city.apply(Command::Build(Crossing::Lane)).unwrap();
+    assert_eq!(
+        city.apply(Command::Build(Crossing::Lane)),
+        Err(Error::AlreadyBuilt)
+    );
+    city.advance(301);
+    city.apply(Command::Homes).unwrap();
+    city.advance(100);
+    assert_eq!(city.commands().len(), 3);
+    assert_eq!(City::replay(567, 463, city.commands()).unwrap(), city);
+}
+
+#[test]
+fn mid_shift_json_save_reloads_and_continues_exactly() {
+    let mut city = City::new(u64::MAX);
+    city.advance(281);
+    city.apply(Command::Build(Crossing::Ferry)).unwrap();
+    let mut loaded = City::load(&city.save()).unwrap();
+    assert_eq!(loaded, city);
+    city.advance(5719);
+    loaded.advance(5719);
+    assert_eq!(loaded.hash(), city.hash());
+}
+
+#[test]
+fn unknown_versions_are_rejected_even_if_the_city_hash_is_valid() {
+    let save = City::new(1).save();
+    for field in ["version", "rules"] {
+        let mut value: serde_json::Value = serde_json::from_str(&save).unwrap();
+        value[field] = 99.into();
+        assert_eq!(City::load(&value.to_string()), Err(Error::Version));
+    }
+}
+
+#[test]
+fn imports_reject_inconsistent_history_even_when_snapshot_matches_its_hash() {
+    let mut city = City::new(42);
+    city.apply(Command::Homes).unwrap();
+    let mut value: serde_json::Value = serde_json::from_str(&city.save()).unwrap();
+    value["city"]["commands"] = serde_json::json!([]);
+    assert_eq!(City::load(&value.to_string()), Err(Error::InvalidReplay));
+}
+
+#[test]
+fn untrusted_replay_work_is_bounded_before_stepping() {
+    assert_eq!(
+        City::replay(1, 0, &vec![(0, Command::Homes); MAX_ORDERS + 1]),
+        Err(Error::Limit)
+    );
+    assert_eq!(
+        City::replay(42, u64::MAX, &[(0, Command::Build(Crossing::Bridge))]),
+        Err(Error::Limit)
+    );
+    assert_eq!(
+        City::load(&" ".repeat(4 * 1024 * 1024 + 1)),
+        Err(Error::Limit)
+    );
+}
+
+#[test]
+fn invalid_inputs_explain_the_failure_and_do_not_change_the_city() {
+    let mut city = City::new(1);
+    city.apply(Command::Build(Crossing::Causeway)).unwrap();
+    city.apply(Command::Build(Crossing::Ferry)).unwrap();
+    let snapshot = city.clone();
+    assert_eq!(
+        city.apply(Command::Homes).unwrap_err().to_string(),
+        "Insufficient funds"
+    );
+    assert_eq!(city, snapshot);
+    assert_eq!(
+        city.apply(Command::Build(Crossing::Ferry))
+            .unwrap_err()
+            .to_string(),
+        "Already built"
+    );
+    assert_eq!(
+        City::load("{").unwrap_err().to_string(),
+        "Invalid city save"
+    );
+    let altered = city.save().replace("\"money\":44", "\"money\":45");
+    assert_eq!(City::load(&altered), Err(Error::InvalidSave));
+    let reversed = [(1, Command::Homes), (0, Command::Build(Crossing::Ferry))];
+    assert_eq!(
+        City::replay(1, 1, &reversed).unwrap_err().to_string(),
+        "Invalid command history"
+    );
+    assert_eq!(City::replay(1, 0, &reversed), Err(Error::InvalidReplay));
+    assert_eq!(Error::Limit.to_string(), "City exceeds scenario limits");
+    assert_eq!(
+        Error::Version.to_string(),
+        "Unsupported save or rules version"
+    );
+}
+
+#[test]
+fn forecasts_and_chunking_cannot_change_one_hundred_generated_histories() {
+    for seed in 0..100 {
+        let mut city = City::new(seed);
+        let choices = [
+            Command::Homes,
+            Command::Build(Crossing::Ferry),
+            Command::Build(Crossing::Lane),
+            Command::Build(Crossing::Bridge),
+            Command::Build(Crossing::Causeway),
+        ];
+        for i in 0..25 {
+            let action = choices[((seed * 37 + i * 13) % 5) as usize];
+            let preview = city.preview(action);
+            let result = city.apply(action);
+            assert_eq!(preview, result.map(|_| city.clone()));
+            city.advance((seed * 137 + i * 41) % 937);
+        }
+        assert_eq!(
+            City::replay(seed, city.tick(), city.commands()).unwrap(),
+            city
+        );
+        assert_eq!(City::load(&city.save()).unwrap(), city);
+    }
+}
+
+#[test]
+fn long_sessions_stop_safely_at_the_documented_save_limits() {
+    let mut city = City::new(1);
+    city.advance(MAX_TICKS);
+    city.step();
+    assert_eq!(city.tick(), MAX_TICKS);
+    for _ in 0..MAX_ORDERS / 2 {
+        city.apply(Command::Build(Crossing::Causeway)).unwrap();
+        city.apply(Command::Build(Crossing::Lane)).unwrap();
+    }
+    assert_eq!(city.apply(Command::Homes), Err(Error::Limit));
+    assert!(city.save().len() <= 4 * 1024 * 1024);
+    assert_eq!(City::load(&city.save()).unwrap(), city);
+}
+
+#[test]
+fn an_insolvent_bakery_cannot_win_even_when_both_output_targets_are_met() {
+    let mut city = City::new(14);
+    city.apply(Command::Homes).unwrap();
+    city.apply(Command::Build(Crossing::Ferry)).unwrap();
+    city.advance(4800);
+    // Four rebuilds spend 40 coins. The blocked channel leaves just five flour.
+    for _ in 0..3 {
+        city.apply(Command::Build(Crossing::Causeway)).unwrap();
+        city.apply(Command::Build(Crossing::Lane)).unwrap();
+    }
+    city.apply(Command::Build(Crossing::Causeway)).unwrap();
+    city.advance(1200);
+    assert_eq!((city.loaves(), city.shifts(), city.money()), (122, 17, -2));
+    assert_eq!(city.status(), Status::Lost);
+}
+
+#[test]
+fn an_exact_budget_can_build_homes_and_reopen_a_lane_in_debt() {
+    let mut city = City::new(42);
+    assert!(!city.homes());
+    for action in [Crossing::Causeway, Crossing::Lane, Crossing::Causeway] {
+        city.apply(Command::Build(action)).unwrap();
+    }
+    assert_eq!(city.money(), 50);
+    city.apply(Command::Homes).unwrap();
+    city.advance(1800);
+    assert!(city.money() < 0);
+    city.apply(Command::Build(Crossing::Lane)).unwrap();
+    assert_eq!(city.crossing(), Crossing::Lane);
+}
+
+#[test]
+fn a_valid_document_may_fill_the_entire_four_mib_import_budget() {
+    let city = City::new(42);
+    let mut save = city.save();
+    save.push_str(&" ".repeat(4_194_304 - save.len()));
+    assert_eq!(City::load(&save).unwrap(), city);
+}
