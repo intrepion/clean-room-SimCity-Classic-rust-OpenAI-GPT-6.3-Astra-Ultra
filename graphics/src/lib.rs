@@ -35,3 +35,8 @@ pub use surface::Display;
 
 #[cfg(feature = "window")]
 pub mod window;
+
+#[cfg(feature = "readback")]
+mod readback;
+#[cfg(feature = "readback")]
+pub use readback::Readback;

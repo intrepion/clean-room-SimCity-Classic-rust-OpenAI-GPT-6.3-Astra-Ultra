@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directories: ['/', '/research']
+    directories: ['/', '/research', '/graphics', '/desktop/raw', '/desktop/no-ui']
     schedule:
       interval: weekly
   - package-ecosystem: github-actions

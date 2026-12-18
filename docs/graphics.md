@@ -52,7 +52,7 @@ cargo test --locked --manifest-path desktop/no-ui/Cargo.toml
 The following smoke tests require a GPU adapter. The desktop tests also open a window. They are excluded from the default test run because CI hosts can lack a display or GPU. The offscreen test performs a GPU readback to check the crossing color at both tides. Set `EBBSTREET_CAPTURE_DIR` to an existing output directory to write `low.png` and `high.png` there. These diagnostic tests are separate from release measurements.
 
 ```sh
-cargo test --locked --manifest-path graphics/Cargo.toml --test render -- --ignored
+cargo test --locked --manifest-path graphics/Cargo.toml --features readback --test render -- --ignored
 cargo test --locked --manifest-path desktop/raw/Cargo.toml --test client -- --ignored
 cargo test --locked --manifest-path desktop/no-ui/Cargo.toml --test replay -- --ignored
 ```
@@ -71,3 +71,7 @@ The chart geometry, terrain contours, buildings, vessels, walkers, lettering and
 | [bytemuck 1.25.2](https://crates.io/crates/bytemuck/1.25.2) | Typed vertex uploads | Zlib, Apache-2.0 or MIT |
 | [web-sys 0.3.107](https://crates.io/crates/web-sys/0.3.107) | Browser canvas handle | MIT or Apache-2.0 |
 | [png 0.18.1](https://crates.io/crates/png/0.18.1) | Diagnostic captures in tests | MIT or Apache-2.0 |
+
+## Offscreen compatibility adapter
+
+The optional `readback` feature lets a toolkit consume frames without matching the version of its own rendering API. It retains a 960 × 600 RGBA8 sRGB texture and a staging buffer. Each successful call renders one world, copies the texture into the buffer, waits for GPU completion, maps the buffer and returns an owned CPU copy. This transfers exactly 2,304,000 bytes per captured frame before any conversion or upload by the receiving framework. The fixed width makes the stride 3,840 bytes, meeting wgpu's 256-byte alignment. These byte counts follow from the image format. Actual transfer latency remains unmeasured.

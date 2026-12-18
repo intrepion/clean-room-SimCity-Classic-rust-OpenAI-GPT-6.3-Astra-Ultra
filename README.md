@@ -80,3 +80,32 @@ cargo clean --manifest-path research/Cargo.toml
 ```
 
 Open `results/run-a/report.html` or `results/compare.html` directly in a browser. Raw samples and environment fields are in `results.json`. Cleaning the benchmark build leaves those results intact. See [methodology and limits](docs/benchmarks.md). Graphics, network, device power and build-time comparisons remain unmeasured. The scheduled hosted run is a smoke test. It cannot set performance regression limits.
+
+## Play on desktop
+
+Windows requires the Visual Studio C++ desktop workload and a DirectX 12 or Vulkan driver. macOS requires `xcode-select --install` and Metal. On Debian or Ubuntu, install the native window libraries and a Vulkan or OpenGL driver.
+
+```sh
+sudo apt-get update
+sudo apt-get install build-essential pkg-config libxkbcommon-dev libx11-dev libwayland-dev mesa-vulkan-drivers
+```
+
+Use these commands on any of the three desktop systems, from the repository root.
+
+```sh
+cargo run --release --locked --manifest-path desktop/raw/Cargo.toml
+cargo run --release --locked --manifest-path desktop/no-ui/Cargo.toml
+```
+
+The first opens the playable game paused. Select Ferry or Homes and press Space to run. Click the cards or use 1–5 to build, period for a single tick and plus or minus to change speed. Press S to save and R twice to restart. The second command presents the same harbor without controls and exits after the ferry replay. The graphical baseline needs a display. Use the headless executable on a machine without one.
+
+```sh
+cargo run --locked --manifest-path desktop/raw/Cargo.toml -- --load fixtures/ferry-v1.json
+cargo run --locked --manifest-path desktop/raw/Cargo.toml -- --replay 6000
+cargo run --locked --manifest-path desktop/no-ui/Cargo.toml -- --replay 6000
+cargo test --locked --manifest-path graphics/Cargo.toml --all-features
+cargo test --locked --manifest-path desktop/raw/Cargo.toml
+cargo test --locked --manifest-path desktop/no-ui/Cargo.toml
+```
+
+See [graphics and smoke tests](docs/graphics.md) for adapter requirements and diagnostic readbacks. If automatic GPU selection fails on Linux, try setting `WGPU_BACKEND=gl` before launching. Use `cargo clean --manifest-path desktop/raw/Cargo.toml`, `cargo clean --manifest-path desktop/no-ui/Cargo.toml` and `cargo clean --manifest-path graphics/Cargo.toml` independently.

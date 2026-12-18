@@ -9,6 +9,7 @@ rust-version = "1.100"
 license = "MIT"
 
 [features]
+readback = ["dep:pollster"]
 web = ["wgpu/webgl", "dep:web-sys"]
 window = ["dep:winit", "dep:pollster"]
 
