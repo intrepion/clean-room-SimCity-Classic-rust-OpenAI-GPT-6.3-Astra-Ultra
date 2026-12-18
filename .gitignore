@@ -1,0 +1,10 @@
+target/
+node_modules/
+.astro/
+dist/
+coverage/
+mutants.out*/
+*.profraw
+.DS_Store
+/saves/
+/results/
