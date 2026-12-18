@@ -187,3 +187,20 @@ test('touching the ovens on a phone traces the route even after a resize', async
   }
   await page.close();
 });
+
+test('the field guide opens the recorded studies offline without navigating away from play', async ({ page, context }) => {
+  await page.goto(process.env.BASE_PATH || '/');
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 12000 }).toBe(true);
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Field guide' }).click();
+  for (const [name, label] of [['Desktop study', 'Compare footprints'], ['Headless timings', 'Simulation']]) {
+    const link = page.getByRole('link', { name });
+    await expect(link).toBeVisible({ timeout: 1500 });
+    const opened = context.waitForEvent('page');
+    await link.click();
+    const report = await opened;
+    await expect(report.getByText(label, { exact: true }).first()).toBeVisible();
+    await report.close();
+  }
+  await expect(page.getByText('How the bakery works')).toBeVisible();
+});

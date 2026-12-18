@@ -261,6 +261,7 @@ dialog { width: min(550px,94vw); color: var(--ink); padding: 28px; }
 dialog::backdrop { background: #0a2834a6; }
 dialog h2 { margin-bottom: 16px; padding-right: 36px; }
 dialog p { font-size: 15px; line-height: 1.55; margin-top: 8px; }
+.reports a { color: #14565c; font-weight: 750; text-underline-offset: 3px; }
 dialog .close { position: absolute; top: 16px; right: 16px; border: 0; font-size: 24px; }
 #history { list-style: none; padding: 0; max-height: 240px; overflow-y: auto; }
 #history li { display: flex; white-space: normal; align-items: center; gap: 4px; margin: 4px 0; }

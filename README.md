@@ -4,6 +4,8 @@ At low tide, walk to the bakery. At high tide, bring the flour by boat.
 
 An original city builder and a reproducible study of simulation and UI trade-offs. [Design](docs/design.md) · [Glossary](GLOSSARY.md) · [Testing](docs/testing.md) · [Provenance](docs/provenance.md)
 
+Start with the [browser game](#play-in-the-browser) or the [desktop game](#play-on-desktop). The current build includes Bellwether Cut. The wider sandbox, extra scenarios and later UI studies are planned. See [first measurements](docs/first-study.md) and [run the complete study](#run-the-complete-supported-study).
+
 Install [Rust through rustup](https://rustup.rs/), a system linker and Git. Windows needs the MSVC C++ build tools, macOS needs Xcode command line tools and Debian/Ubuntu needs build-essential.
 
 ```sh
@@ -13,7 +15,7 @@ cargo test --workspace --locked
 cargo check --workspace --locked --target wasm32-unknown-unknown
 ```
 
-Rustup reads rust-toolchain.toml on the first Cargo command. This foundation is the start of the [implementation milestones](https://github.com/intrepion/clean-room-SimCity-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones).
+Rustup reads rust-toolchain.toml on the first Cargo command. This is the first playable scenario in the [implementation milestones](https://github.com/intrepion/clean-room-SimCity-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones).
 
 ## Play Bellwether Cut headlessly
 
@@ -61,7 +63,7 @@ Use `cargo clean` in the root workspace to remove its generated build directory.
 
 ## Reproduce the headless measurements
 
-Run these commands from the repository root. Each output directory must be new. The first `run` command executes the complete supported suite. The next three isolate each workload.
+Run these commands from the repository root. Each output directory must be new. The first `run` command executes all supported headless workloads. The next three isolate each workload.
 
 ```sh
 cargo test --locked --manifest-path research/Cargo.toml
@@ -243,3 +245,54 @@ printf 'Session folder %s\n' "$session_dir"
 ```
 
 Expect revision 3 and the ferry hash. If a revision conflicts, read the current state and decide whether to resubmit. Never forward the local port. Temporary files may disappear on reboot. [Server guide](docs/server.md) explains persistent play, export, authentication, retries and conflict handling. Use `cargo clean --manifest-path server/Cargo.toml` for server builds only.
+
+## Run the complete supported study
+
+Use Bash on Linux, macOS or Windows with Git Bash. The first command runs the timing suite and the six desktop dependency surveys without opening any windows. The second also builds and verifies all six graphical executables. Each session needs its own new directory.
+
+```bash
+bash scripts/measure.sh results/first-session
+bash scripts/measure.sh results/graphical-session --replay
+```
+
+Open `report.html` and `desktop.html` inside the session directory. These files also work offline. Keep `results.json`, `summary.json` and `desktop.json` to reproduce the comparison. See the [desktop report guide](docs/desktop-report.md) to render a new report from a saved capture. Only the headless workloads are timed. The graphical check exercises two ticks and collects source counts, dependency information and executable sizes.
+
+## Test all components
+
+From the root on a Linux desktop with the packages above, install jq and the web, Rust, JVM and Kotlin prerequisites first. Install Swift 6 on Linux to exercise the Swift host controls. Use the dedicated Android and iOS instructions above for the SDK builds. GitHub-hosted jobs cover the other operating systems.
+
+```bash
+set -e
+for ws in . graphics research mobile/bridge server desktop/{raw,no-ui,egui,gpui,iced,slint}; do
+  (cd "$ws" && cargo fmt --all --check && \
+    cargo clippy --locked --all-targets --all-features -- -D warnings && \
+    cargo test --locked --workspace --all-features)
+done
+(cd web && cargo fmt --check && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings && \
+  npm ci && npm audit && npm run build && npx playwright install chromium && npm test)
+bash scripts/tests/audit.sh
+bash scripts/audit.sh
+bash scripts/tests/measure.sh
+bash scripts/tests/graphical.sh
+bash mobile/android/test-controls.sh
+bash mobile/ios/test.sh
+(cd mobile/bridge && cargo test --locked -- --include-ignored && cargo build --locked && \
+  javac -d target/jvm tests/Native.java && \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path=target/debug -cp target/jvm org.ebbstreet.game.Native --render)
+```
+
+For GPU and window-specific tests see the [graphics guide](docs/graphics.md) and the individual toolkit guides. Some tests require a display or a particular adapter. Generated ConnectRPC documentation examples remain outside the server integration tests. See the [testing strategy](docs/testing.md) for coverage boundaries and the [audit notes](docs/provenance.md) for open warnings.
+
+## Clean just the build products
+
+Keep saves and research output in `saves/` and `results/`, outside generated directories. Stop builds, running clients and the preview first. With default build paths, run the following from the repository root in Bash.
+
+```bash
+for ws in . graphics research server web mobile/bridge desktop/{raw,no-ui,egui,gpui,iced,slint}; do
+  cargo clean --manifest-path "$ws/Cargo.toml" --target-dir "$ws/target"
+done
+rm -rf -- web/dist web/.astro web/src/generated web/test-results mobile/ios/target mobile/android/build
+rm -f -- mobile/android/src/main/jniLibs/{arm64-v8a,x86_64}/libebbstreet_mobile.so
+```
+
+This also removes any locally installed Wasm CLI under `web/target`. Reinstall the CLI on PATH if necessary. The commands leave lockfiles, source, packaged dependency notices, local cities, third-party package caches and retained results alone. If you have customized output paths, clean only the directories dedicated to this checkout.
