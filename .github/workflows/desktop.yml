@@ -26,7 +26,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev mesa-vulkan-drivers xvfb
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev mesa-vulkan-drivers xvfb
       - name: Build independent clients and test their controls
         run: |
           for workspace in graphics desktop/raw desktop/no-ui; do

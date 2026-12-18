@@ -87,7 +87,7 @@ Windows requires the Visual Studio C++ desktop workload and a DirectX 12 or Vulk
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential pkg-config libxkbcommon-dev libx11-dev libwayland-dev mesa-vulkan-drivers
+sudo apt-get install build-essential pkg-config libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libwayland-dev mesa-vulkan-drivers
 ```
 
 Use these commands on any of the three desktop systems, from the repository root.
