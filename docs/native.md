@@ -17,7 +17,7 @@ Both mobile apps operate one local Bellwether Cut per process. Rust owns the cit
 | `save` | Include the portable JSON text in the reply's save field |
 | `load <json>` | Validate and replay a [v1 save](saves.md) before replacing the city |
 
-A JSON reply contains tick, money, flour, loaves, shifts, homes, crossing, tide, status and a hexadecimal hash. Low and high attendance use the keys `low` and `high`. Delivery and upkeep use `delivery` and `upkeep`. A rejected order returns the current state with an additional error string. Enforce the 4 MiB file limit before reading imported files into host memory.
+Every reply carries `abi` set to 1 and a `costs` object keyed by lowercase project names, including unaffordable projects. A JSON reply contains tick, money, flour, loaves, shifts, homes, crossing, tide, status and a hexadecimal hash. Low and high attendance use the keys `low` and `high`. Delivery and upkeep use `delivery` and `upkeep`. A rejected order returns the current state with an additional error string. Enforce the 4 MiB file limit before reading imported files into host memory.
 
 ## Drawing costs
 

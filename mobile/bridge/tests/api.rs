@@ -61,3 +61,25 @@ fn mobile_roundtrip_validates_a_save_before_replacing_the_live_city() {
     assert!(call("load {}")["error"].is_string());
     assert_eq!(call("state"), original);
 }
+
+#[test]
+fn clients_can_display_the_engine_price_even_for_an_unaffordable_bridge() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    call("new");
+    let rejected = call("preview bridge");
+    assert!(rejected["error"].is_string());
+    assert_eq!(
+        rejected["costs"],
+        serde_json::json!({
+            "lane": 0, "ferry": 16, "bridge": 100, "causeway": 10, "homes": 50
+        })
+    );
+}
+
+#[test]
+fn every_snapshot_advertises_the_protocol_revision() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    for input in ["new", "preview ferry", "hello", "save"] {
+        assert_eq!(call(input)["abi"], 1);
+    }
+}

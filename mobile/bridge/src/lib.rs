@@ -11,6 +11,12 @@ static CITY: LazyLock<Mutex<City>> = LazyLock::new(|| Mutex::new(City::new(42)))
 fn snapshot(city: &City) -> Value {
     let high = city.forecast(Tide::High);
     json!({
+        "abi": 1,
+        "costs": {
+            "lane": Crossing::Lane.cost(), "ferry": Crossing::Ferry.cost(),
+            "causeway": Crossing::Causeway.cost(), "bridge": Crossing::Bridge.cost(),
+            "homes": ebbstreet_engine::HOMES_COST
+        },
         "tick":city.tick(),"money":city.money(),"flour":city.flour(),
         "loaves":city.loaves(),"shifts":city.shifts(),"homes":city.homes(),
         "low":city.forecast(Tide::Low).workers, "high":high.workers,
