@@ -1,0 +1,29 @@
+name: iOS
+on:
+  pull_request:
+    paths: ["mobile/ios/**", "mobile/bridge/**", "graphics/**", "crates/**", "rust-toolchain.toml", ".github/workflows/ios.yml"]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check pinned toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -version | grep -qx 'Build version 27C47'
+          swift --version
+      - name: Test Swift controls and cross-language replay
+        run: bash mobile/ios/test.sh
+      - name: Build unsigned simulator app
+        run: bash mobile/ios/build.sh
+      - name: Install and launch in Simulator
+        run: bash mobile/ios/run.sh

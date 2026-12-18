@@ -192,3 +192,17 @@ cd ../..
 ```
 
 Rebuild the shared library after Rust changes. [Android](docs/android.md) covers additional device checks and host limitations. The [native interface](docs/native.md) describes the command and image formats, ownership, host tests and copy costs.
+
+## Play on iOS
+
+Use Apple silicon, Python 3, Rustup, Xcode 27.3 (27C47) and an iOS 17 or newer iPhone Simulator runtime. Install the runtime under Xcode Settings → Components. Adjust the Xcode path if necessary.
+
+```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+xcodebuild -version
+bash mobile/ios/test.sh
+bash mobile/ios/build.sh
+bash mobile/ios/run.sh
+```
+
+For a device build use `bash mobile/ios/build.sh iphoneos`. The output is unsigned. Installation on a device requires signing with an Apple development team. See [iOS](docs/ios.md) for troubleshooting and device tests.
