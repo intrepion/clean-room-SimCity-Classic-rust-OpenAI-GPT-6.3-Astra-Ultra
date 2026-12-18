@@ -137,4 +137,18 @@ impl Canvas {
                 super::Harbor::from(city).paint(mesh, seconds)
             })
     }
+
+    pub fn draw_town(
+        &mut self,
+        town: &ebbstreet_engine::sandbox::Town,
+        left: u32,
+        top: u32,
+        cols: u32,
+        seconds: f32,
+    ) -> Result<(), String> {
+        self.display
+            .frame(self.element.width(), self.element.height(), |mesh| {
+                super::paint_town(mesh, town, left, top, cols, seconds)
+            })
+    }
 }

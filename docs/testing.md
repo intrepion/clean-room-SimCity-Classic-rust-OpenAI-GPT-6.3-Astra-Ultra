@@ -13,9 +13,13 @@ Use each approved public boundary for one failing behavior at a time. Run that t
 
 Target 100% line and branch coverage where practical. Report per component. Never substitute host coverage for a browser or GPU run. Count generated bindings separately. Keep source exclusions and tool limitations explicit. CI runners are suitable for correctness checks. Benchmark gates require matched, characterized machines and repeated observations.
 
+## City sandbox
+
+Exercise the [engine and replay cases](town-rules.md), [raw controls](raw-town.md) and [browser tests](web.md) separately. The browser cases use mouse, touch and keyboard input. They check continuous road construction, monthly development and decline, a bridge cut, taxes, camera movement, local backups and opening offline under the repository path. The shared starter at tick 150 and its next month at tick 200 provide cross-client checkpoints. These tests do not establish parity with other toolkits that still play the crossing.
+
 ## Root coverage gate
 
-On Linux or macOS install jq and the coverage tools listed in the README and run `bash scripts/coverage.sh`. The gate checks every reported file independently and requires all three root packages to appear. It requires 100% of LLVM's measured lines and branches. An empty branch set is not a measured percentage. The pinned Linux ARM64 run reported 253 of 253 lines and 56 of 56 branches, including no countable branches in storage. Regions and generic instantiations are separate measures.
+On Linux or macOS install jq and the coverage tools listed in the README and run `bash scripts/coverage.sh`. The gate checks every reported file independently and requires all three root packages to appear. It requires 100% of LLVM's measured lines and branches. An empty branch set is not a measured percentage. The pinned Linux ARM64 run reported 666 of 666 lines and 138 of 138 branches, including no countable branches in storage. Regions and generic instantiations are separate measures.
 
 There are no manual source exclusions within the three root packages. Integration test harnesses exercise production code but do not contribute to the denominator. Other workspaces have separate build graphs and are outside this measurement. Their coverage must be disclosed separately. The dated nightly only supplies the currently unstable branch counters. Run ordinary builds and benchmarks on the stable toolchain.
 

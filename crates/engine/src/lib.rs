@@ -1,4 +1,5 @@
 //! Deterministic rules for Bellwether Cut. The caller decides when to advance.
+pub mod sandbox;
 mod save;
 use serde::{Deserialize, Serialize};
 

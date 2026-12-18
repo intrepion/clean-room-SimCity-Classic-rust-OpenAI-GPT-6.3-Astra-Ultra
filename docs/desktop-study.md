@@ -2,6 +2,8 @@
 
 This milestone checks six independent executable integrations. It surveys the packages and source required by each implementation and can check one deterministic action sequence. It does not estimate startup time, frame time, energy, build time or relative framework performance.
 
+The raw client now also includes a city sandbox. Default interactive launches therefore exercise different games. For the six-way replay, `--replay` still selects the same ferry command and challenge in all clients. New raw source and binary measurements include the additional mode. Use the [earlier study](first-study.md) for measurements before the sandbox was added.
+
 ## Collect a report
 
 Use the pinned Rust toolchain from the repository root. Each command creates a new file and refuses to replace an existing report. Omit `--output` for JSON on stdout.

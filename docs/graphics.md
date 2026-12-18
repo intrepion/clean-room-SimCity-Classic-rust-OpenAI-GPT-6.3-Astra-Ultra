@@ -1,9 +1,20 @@
-# Bellwether Cut graphics and desktop controls
+# Town and challenge graphics
+
+The [sandbox renderer](../graphics/src/town.rs) builds only the visible lots into the shared world mesh. Its 960 × 600 chart uses square lots and an 8 to 5 viewport. Roads join across shared edges. Vacant zones display a land-use symbol, then change to buildings as they grow. A yellow bolt marks a disconnected zone. Trees, boats, smoke and traffic are decorative. Their positions do not feed the simulation. The raw client opens [the city sandbox](raw-town.md) by default.
+
+For offscreen tests and optional original PNG captures on a Linux OpenGL machine, run the following from the root.
+
+```sh
+mkdir -p graphics/target/art
+(cd graphics && WGPU_BACKEND=gl EBBSTREET_CAPTURE_DIR=target/art cargo test --locked --all-features --test render -- --ignored)
+```
+
+## Bellwether Cut graphics and desktop controls
 
 The raw desktop client and graphical baseline are independent Cargo workspaces. Run these commands from the repository root in a graphical session with a compatible GPU driver.
 
 ```sh
-cargo run --locked --manifest-path desktop/raw/Cargo.toml
+cargo run --locked --manifest-path desktop/raw/Cargo.toml -- --challenge
 cargo run --locked --manifest-path desktop/no-ui/Cargo.toml
 ```
 

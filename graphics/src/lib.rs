@@ -1,4 +1,7 @@
-//! Bellwether Cut, in 960×600 logical chart units.
+//! The estuary sandbox and Bellwether Cut share a 960 × 600 logical chart.
+//! [`paint_town`] and [`Harbor::paint`] append original procedural artwork to
+//! the same triangle mesh. [`Mesh::panel`] places that chart inside a client HUD.
+//! Presentation time drives decorative motion only. Drawing cannot mutate a town.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Chart {
     width: f32,
@@ -40,3 +43,6 @@ pub mod window;
 mod readback;
 #[cfg(feature = "readback")]
 pub use readback::Readback;
+
+mod town;
+pub use town::paint_town;

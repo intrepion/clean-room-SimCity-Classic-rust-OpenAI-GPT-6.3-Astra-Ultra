@@ -53,11 +53,15 @@ fn glyph(c: char) -> [u8; 7] {
         '.' => [0, 0, 0, 0, 0, 6, 6],
         ':' => [0, 6, 6, 0, 6, 6, 0],
         '!' => [4, 4, 4, 4, 4, 0, 4],
+        '%' => [17, 18, 2, 4, 8, 9, 17],
+        '·' => [0, 0, 0, 4, 0, 0, 0],
+        ',' => [0, 0, 0, 0, 0, 6, 4],
+        '\\' => [16, 16, 8, 4, 2, 1, 1],
         _ => [0; 7],
     }
 }
 
-fn text(m: &mut Mesh, x: f32, y: f32, label: &str, scale: f32, color: u32) {
+pub(crate) fn text(m: &mut Mesh, x: f32, y: f32, label: &str, scale: f32, color: u32) {
     for (i, c) in label.chars().enumerate() {
         let x = x + i as f32 * 6. * scale;
         for (j, bits) in glyph(c).into_iter().enumerate() {

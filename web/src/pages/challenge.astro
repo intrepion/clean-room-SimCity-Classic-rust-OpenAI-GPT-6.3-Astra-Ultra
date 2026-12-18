@@ -1,0 +1,162 @@
+---
+import Library from '../Library.astro';
+import Icon from '../Icon.astro';
+import Plan from '../Plan.astro';
+import '../style.css';
+
+const plans = [
+  ['ferry', 'Passenger ferry', 'Ferry'],
+  ['causeway', 'Solid causeway', 'Causeway'],
+  ['bridge', 'High bridge', 'Bridge'],
+  ['homes', 'Bakery homes', 'Homes'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Bellwether Cut · Ebbstreet</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153942" />
+    <meta name="description" content="Plan a working harbor through ten tidal cycles. Keep bakers and flour moving across Bellwether Cut." />
+    <link rel="icon" href="../light.svg" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+  </head>
+  <body inert>
+    <header>
+      <div class="masthead">
+        <a data-mode href="../" class="brand" aria-label="City sandbox"><img src="../light.svg" alt="" width="46" height="46" />Ebbstreet</a>
+        <h1><Icon name="marker" />Bellwether Cut</h1>
+        <div class="stock">
+          <span title="Treasury"><Icon name="coin"/><strong id="money" aria-label="Treasury"></strong> coins</span>
+          <span title="Flour in store"><Icon name="flour"/><strong id="flour" aria-label="Flour in store"></strong> flour</span>
+        </div>
+        <button id="saves" aria-label="Saves" title="Saves"><Icon name="save" /><span>Saves</span></button>
+        <button id="help" aria-label="Field guide" title="Field guide"><Icon name="book" /></button>
+      </div>
+    </header>
+    <main>
+      <section class="chart" aria-label="Bellwether Cut">
+        <div class="map">
+          <canvas id="chart" width="960" height="600" role="img" aria-label="Harbor chart" aria-describedby="chart-alt"></canvas>
+          <p id="chart-alt" hidden>Homes on the west bank face a bakery on the east. A north-south channel carries flour barges through the crossing. Use Harbor works to plan changes.</p>
+          <div id="commute" hidden>
+            <svg viewBox="0 0 960 600" role="img" aria-label="High tide route to the bakery" aria-describedby="reason">
+              <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path id="route-line"/>
+                <use href="#route-line" stroke="#ffda70" stroke-width="7" stroke-dasharray="10 14"/>
+                <path id="local-route" stroke="#ffda70" stroke-width="8" stroke-dasharray="8 12" d="M708 369H666V300H661V264"/>
+                <circle cx="170" cy="254" r="11" fill="#fff9e9" stroke="#143841" stroke-width="5"/>
+                <circle cx="661" cy="264" r="11" fill="#ffda70" stroke="#143841" stroke-width="5"/>
+                <g id="flooded" transform="translate(350 300)">
+                  <circle r="20" fill="#b03f22" stroke="#fffae9" stroke-width="4"/>
+                  <path d="M-7 -7 7 7M-7 7 7 -7" stroke="#fffae9" stroke-width="5"/>
+                </g>
+              </g>
+            </svg>
+            <span>High tide route</span>
+          </div>
+          <button class="pin west" aria-pressed="false" title="Trace the high tide route">Homes</button>
+          <button class="pin east" aria-pressed="false" title="Trace the high tide route">Bakery</button>
+          <span id="preview" hidden>Preview</span>
+          <svg class="compass" viewBox="0 0 84 96" fill="#fff6ce" aria-hidden="true">
+            <text x="42" y="13" text-anchor="middle" font-size="17" font-weight="700">N</text>
+            <circle cx="42" cy="54" r="26" fill="none" stroke="#fff6ce" stroke-width="1.8"/>
+            <path d="M42 17 48 48 77 54 48 60 42 89 36 60 7 54 36 48Z" stroke="#153942" stroke-width="1.7"/>
+            <path fill="#153942" d="M42 17 48 48 42 54ZM42 54 77 54 48 60ZM42 54 42 89 36 60ZM42 54 7 54 36 48Z"/>
+            <circle cx="42" cy="54" r="4" fill="#f8a749" stroke="#153942" stroke-width="1.7"/>
+          </svg>
+          <div id="loading">Opening the harbor…</div>
+        </div>
+        <div class="deck">
+          <div class="clock">
+            <Icon name="waves"/>
+            <div><strong id="tide" aria-label="Current tide"></strong>
+              <small>Changes in <span id="remaining" aria-label="Tide changes in"></span></small>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="play" aria-label="Play" title="Play or pause"><Icon name="play"/><Icon name="pause"/></button>
+            <button id="step" aria-label="Step one tick" title="Step one tick"><Icon name="step"/></button>
+            <button id="skip" aria-label="Next tide" title="Advance to the next tide"><Icon name="next"/><span>Next tide</span></button>
+          </div>
+          <div class="speed" role="group" aria-label="Speed">
+            {[1, 4, 16].map(speed => <button data-speed={speed} aria-pressed={speed === 1}>{speed}×</button>)}
+          </div>
+        </div>
+        <div class="notice">
+          <Icon name="info"/>
+          <p id="reason" role="status"></p>
+        </div>
+      </section>
+      <aside>
+        <section class="goal">
+          <div class="section-title"><span class="eyebrow"><Icon name="flag"/> Challenge</span><span id="cycle"></span></div>
+          <h2 id="outcome" aria-live="polite">Keep the ovens lit</h2>
+          <div class="targets">
+            <div>
+              <span>Loaves baked</span>
+              <strong id="loaves" aria-label="Loaves baked"></strong> / 100
+              <progress id="bread-bar" max="100" value="0" aria-label="Loaves target"></progress>
+            </div>
+            <div>
+              <span>Staffed shifts</span>
+              <strong id="shifts" aria-label="Staffed shifts"></strong> / 16
+              <progress id="shift-bar" max="16" value="0" aria-label="Shifts target"></progress>
+            </div>
+          </div>
+        </section>
+        <section class="works">
+          <div class="section-title">
+            <h2>Harbor works</h2>
+            <button data-plan="lane" hidden>Restore lane <span class="cost"></span></button>
+          </div>
+          <p>Choose a project to preview its impact.</p>
+          <div class="plans">
+            {plans.map(([id, name, label]) =>
+              <button data-plan={id} aria-label={name} type="button" disabled>
+                <Plan id={id} />
+                <strong>{label}</strong>
+                <span class="price"><Icon name="coin"/><span class="cost"></span></span>
+              </button>
+            )}
+          </div>
+          <h3 id="plan"></h3>
+          <div class="forecast">
+            <span>Low crew<strong id="low" aria-label="Low tide workers"></strong></span>
+            <span>High crew<strong id="high" aria-label="High tide workers"></strong></span>
+            <span>Flour in<strong id="delivery" aria-label="High tide delivery"></strong></span>
+            <span>Upkeep<strong id="upkeep" aria-label="Cost per shift"></strong></span>
+          </div>
+          <div id="confirm" hidden>
+            <button id="cancel">Cancel</button>
+            <button id="build" aria-label="Build">Build</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">How the bakery works</h2>
+      <p><a data-mode href="../">Return to the city sandbox</a></p>
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <p>In ten cycles, bake 100 loaves, work 16 shifts and finish without debt. Each cycle has one low tide and one high tide. You can play on after the result.</p>
+      <h3>One shift per tide</h3>
+      <p>Bakers walk across the lane at low tide. At high tide, the lane disappears and a barge brings flour. At the end of each shift, one baker turns one sack of flour into one loaf worth one coin. Upkeep is paid every shift.</p>
+      <h3>Plan the crossing</h3>
+      <p>Select Homes or Bakery on the map to trace the high tide route. Preview a project to see how it changes the trip. A ferry carries four workers at high tide. A causeway keeps everyone moving but blocks the barge. A bridge lets both through. Homes add three bakers on the bakery bank.</p>
+      <p>Preview a project to see low and high crews, the high tide flour delivery and upkeep in coins. Construction is immediate. Replacing a crossing does not refund its cost.</p>
+      <h3>Watch or step</h3>
+      <p>Use Play or press Space to run. Step advances one tenth of a second. Next tide finishes the shift. Opening the guide or planning a project pauses play.</p>
+      <h3>Research · Linux ARM64</h3>
+      <p>Explore the first release-build measurements in a new tab. The desktop study compares dependencies and build outputs. Only the simulation and save operations were timed.</p>
+      <p class="reports"><a target="_blank" rel="noopener" href="../research/98052cb/desktop.html">Desktop study</a> · <a target="_blank" rel="noopener" href="../research/98052cb/report.html">Headless timings</a></p>
+    </dialog>
+    <Library />
+    <script src="../game.ts"></script>
+    <script>
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('../sw.js').catch(console.error);
+      }
+    </script>
+  </body>
+</html>

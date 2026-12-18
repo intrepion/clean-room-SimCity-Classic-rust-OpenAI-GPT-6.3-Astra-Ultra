@@ -1,9 +1,21 @@
-import { Game } from './generated/ebbstreet_web';
+interface Snapshot {
+  save(): string;
+  free(): void;
+  tick(): bigint;
+  hash(): string;
+}
 
-const prefix = 'ebbstreet|' + location.pathname + '|save|';
 const byId = (id: string) => document.getElementById(id)!;
 
-export function bindSaves(read: () => Game, pause: () => void, replace: (city: Game) => void) {
+export function bindSaves<T extends Snapshot>(
+  read: () => T, pause: () => void, replace: (city: T) => void,
+  format: {start(): T; load(text: string): T}, mode: 'town' | 'challenge',
+) {
+  // Keep the old challenge namespace when the game moves under challenge/.
+  const base = new URL('../', location.href).pathname;
+  const prefix = mode === 'town'
+    ? 'ebbstreet|' + new URL('./', location.href).pathname + '|town|'
+    : 'ebbstreet|' + base + '|save|';
   const library = byId('library') as HTMLDialogElement;
   const message = byId('message');
   let saved = read().save();
@@ -16,7 +28,21 @@ export function bindSaves(read: () => Game, pause: () => void, replace: (city: G
     saved = text;
   }
 
-  function change(next: Game) {
+  // Internal navigation can unload the game just as surely as a new city.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-mode]')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      pause();
+      try {
+        if (saved !== read().save()) snapshot();
+      } catch {
+        event.preventDefault();
+        window.alert('Unable to save locally. Export your city or make space before switching modes.');
+      }
+    });
+  }
+
+  function change(next: T) {
     try {
       if (saved !== read().save()) snapshot();
     } catch {
@@ -41,7 +67,7 @@ export function bindSaves(read: () => Game, pause: () => void, replace: (city: G
       load.textContent = 'Load';
       load.onclick = () => {
         try {
-          change(Game.load(localStorage.getItem(key) ?? ''));
+          change(format.load(localStorage.getItem(key) ?? ''));
         } catch (error) { message.textContent = String(error); }
       };
       const remove = document.createElement('button');
@@ -72,11 +98,11 @@ export function bindSaves(read: () => Game, pause: () => void, replace: (city: G
     } catch { message.textContent = 'Unable to save. Check browser storage permissions and space.'; }
   };
   byId('restart').onclick = () => {
-    try { change(Game.start()); } catch (error) { message.textContent = String(error); }
+    try { change(format.start()); } catch (error) { message.textContent = String(error); }
   };
   byId('export').onclick = () => {
     const link = document.createElement('a');
-    link.download = `Bellwether-Cut-${read().hash()}.json`;
+    link.download = `${mode === 'town' ? 'Ebbstreet' : 'Bellwether-Cut'}-${read().hash()}.json`;
     link.href = URL.createObjectURL(new Blob([read().save()], { type: 'application/json' }));
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -95,11 +121,12 @@ export function bindSaves(read: () => Game, pause: () => void, replace: (city: G
     try {
       const text = await file.text();
       if (library.open) {
-        change(Game.load(text));
+        change(format.load(text));
         saved = ''; // Preserve imported cities locally before switching to another city.
       }
     } catch (error) {
       message.textContent = String(error);
     } finally { library.inert = false; }
   };
+  return change;
 }

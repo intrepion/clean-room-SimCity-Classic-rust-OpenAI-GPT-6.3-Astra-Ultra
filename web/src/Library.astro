@@ -1,0 +1,15 @@
+    <dialog id="library" aria-labelledby="save-title">
+      <h2 id="save-title">Local saves</h2>
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <p>Save before leaving. Loading, importing or starting over preserves a local copy of your current progress. Export a file to move your city to another device.</p>
+      <div class="save-actions">
+        <button id="copy">Save a copy</button>
+        <button id="export">Export</button>
+        <button id="open">Import</button>
+        <input type="file" id="file" accept="application/json,.json" hidden />
+        <button id="restart">Start over</button>
+      </div>
+      <p id="message" role="status"></p>
+      <ul id="history"></ul>
+      <small id="hash"></small>
+    </dialog>

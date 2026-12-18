@@ -54,3 +54,15 @@ fn the_shared_graphical_replay_matches_the_headless_ferry_run() {
     city.advance(6000);
     assert_eq!(city.hash(), 0x76fa_8d44_ed99_6bd5);
 }
+
+#[test]
+fn drawing_a_map_in_a_panel_leaves_the_hud_at_window_scale() {
+    use ebbstreet_graphics::Mesh;
+    let mut expected = Mesh::new(960, 600);
+    expected.rect(0., 60., 768., 480., 0);
+    expected.rect(768., 0., 192., 600., 1);
+    let mut actual = Mesh::new(960, 600);
+    actual.panel(0., 60., 0.8, |map| map.rect(0., 0., 960., 600., 0));
+    actual.rect(768., 0., 192., 600., 1);
+    assert!(actual == expected);
+}
