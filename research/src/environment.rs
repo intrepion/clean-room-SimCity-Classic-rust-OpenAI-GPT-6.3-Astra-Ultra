@@ -30,6 +30,12 @@ pub struct Environment {
     rustflags: String,
 }
 
+fn governor(reading: Option<String>) -> Option<String> {
+    reading
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty())
+}
+
 impl Environment {
     pub fn record() -> Self {
         let cpu = match env::consts::OS {
@@ -47,14 +53,27 @@ impl Environment {
             kernel: read("uname", &["-srm"]),
             cpu,
             parallelism: std::thread::available_parallelism().ok().map(usize::from),
-            governor: fs::read_to_string("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
-                .ok()
-                .map(|s| s.trim().to_owned()),
+            governor: governor(
+                fs::read_to_string("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor").ok(),
+            ),
             rustc: env!("COMPILER").into(),
             target: env!("BUILD_TARGET").into(),
             profile: env!("BUILD_PROFILE").into(),
             optimization: env!("BUILD_OPT_LEVEL").into(),
             rustflags: env!("BUILD_CARGO_ENCODED_RUSTFLAGS").into(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_blank_governor_reading_is_unavailable() {
+        assert_eq!(super::governor(None), None);
+        assert_eq!(
+            super::governor(Some("performance\n".into())).as_deref(),
+            Some("performance")
+        );
+        assert_eq!(super::governor(Some(" \n".into())), None);
     }
 }

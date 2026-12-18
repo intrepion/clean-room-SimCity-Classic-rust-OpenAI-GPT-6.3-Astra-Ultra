@@ -27,9 +27,11 @@ The research tool and server have independent locked workspaces. Use the coverag
 
 | Workspace | Lines | Branches |
 | --- | ---: | ---: |
-| Research | 618 / 675 | 106 / 137 |
+| Research | 632 / 689 | 106 / 137 |
 | Server | 297 / 327 | 53 / 62 |
 
 These are Linux measurements on the pinned nightly. A new test runs the research CLI against an isolated clean checkout and the same checkout with a local change. This covers both classification paths regardless of the developer's working tree. A previous check varied by one branch with checkout status. The server's transport tests exercise the real router in-process. The executable's configuration and shutdown paths are partly uncovered.
 
-Do not round down a coverage threshold to pass a change. Inspect missing files, toolchain differences and uncovered branches. Raise the recorded floor with verified improvements. Neither workspace filters handwritten source files. The standard llvm-cov report omits the test harnesses, build scripts and generated Protobuf bindings. These are outside the application-source denominator. Check the generator by compiling the schema and testing both wire formats. Reports are written to each workspace's target/coverage.json. The other client workspaces and foreign-language UI code still need independent instrumentation.
+Do not round down a coverage threshold to pass a change. Inspect missing files, toolchain differences and uncovered branches. Raise the recorded floor with verified improvements. Neither workspace filters handwritten source files. The standard llvm-cov report omits separate integration test harnesses, build scripts and generated Protobuf bindings. These are outside the application-source denominator. Check the generator by compiling the schema and testing both wire formats. Reports are written to each workspace's target/coverage.json. The other client workspaces and foreign-language UI code still need independent instrumentation.
+
+A hosted Linux measurement exposed one fewer covered line than the initial local research baseline. A CPU frequency governor reading is optional, particularly on virtual machines. Normalization now has a direct fixture for present, blank and absent values. The research total includes the inline governor unit test because LLVM attributes those lines to the same application file. Do not compare that percentage with a production-only coverage figure.
