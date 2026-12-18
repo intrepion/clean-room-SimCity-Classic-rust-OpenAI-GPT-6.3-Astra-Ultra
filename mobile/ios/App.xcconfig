@@ -1,0 +1,19 @@
+ARCHS = arm64
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+TARGETED_DEVICE_FAMILY = 1,2
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+PRODUCT_BUNDLE_IDENTIFIER = com.intrepion.ebbstreet
+PRODUCT_NAME = Ebbstreet
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_UILaunchScreen_Generation = YES
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
+INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+CLANG_ENABLE_MODULES = YES
+SWIFT_VERSION = 6.0
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+SWIFT_OBJC_BRIDGING_HEADER = $(SRCROOT)/../bridge/ebbstreet.h
+RUST_TARGET[sdk=iphoneos*] = aarch64-apple-ios
+RUST_TARGET[sdk=iphonesimulator*] = aarch64-apple-ios-sim
+OTHER_LDFLAGS = $(inherited) "$(SRCROOT)/../bridge/target/$(RUST_TARGET)/release/libebbstreet_mobile.a" -framework QuartzCore -framework CoreGraphics -liconv -framework Metal -framework Foundation -framework CoreFoundation -lobjc

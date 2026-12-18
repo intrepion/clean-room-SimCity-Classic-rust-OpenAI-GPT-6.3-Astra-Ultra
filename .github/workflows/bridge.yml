@@ -1,0 +1,30 @@
+name: Native bridge
+on:
+  pull_request:
+    paths: ["mobile/bridge/**", "crates/engine/**", "graphics/**", "rust-toolchain.toml", ".github/workflows/bridge.yml"]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  native-boundary:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/bridge
+    env:
+      WGPU_BACKEND: vulkan
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked -- --include-ignored
+      - name: Verify JNI commands and readback on Linux
+        run: |
+          cargo build --locked
+          javac -d target/jvm tests/Native.java
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path=target/debug -cp target/jvm org.ebbstreet.game.Native --render

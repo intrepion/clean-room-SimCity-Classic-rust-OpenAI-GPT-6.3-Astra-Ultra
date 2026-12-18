@@ -1,0 +1,218 @@
+{
+  "protocol": 1,
+  "unix_seconds": 1797564914,
+  "scenario": {
+    "state_hash": "76fa8d44ed996bd5",
+    "save_bytes": 211,
+    "rules": 1,
+    "seed": 42,
+    "ticks": 6000,
+    "loaves": 100
+  },
+  "series": [
+    {
+      "name": "simulate",
+      "operations": 128,
+      "batch_ns": [
+        1747790,
+        1716707,
+        1716374,
+        1723040,
+        1694831,
+        1694707,
+        1696165,
+        1707040,
+        1708040,
+        1728207,
+        1728165,
+        1733498,
+        1745623,
+        1712832,
+        1729124,
+        1730707,
+        1781082,
+        1731790,
+        1724207,
+        1717040,
+        1765207
+      ]
+    },
+    {
+      "name": "save",
+      "operations": 128,
+      "batch_ns": [
+        37167,
+        54833,
+        37333,
+        37125,
+        46250,
+        36583,
+        36584,
+        37625,
+        37208,
+        37333,
+        39750,
+        37208,
+        37250,
+        37292,
+        37791,
+        39416,
+        37334,
+        37334,
+        37125,
+        37375,
+        37292
+      ]
+    },
+    {
+      "name": "load",
+      "operations": 128,
+      "batch_ns": [
+        627000,
+        607374,
+        605000,
+        624458,
+        592749,
+        594167,
+        622416,
+        617958,
+        593208,
+        618124,
+        603333,
+        619583,
+        621832,
+        612249,
+        620333,
+        611041,
+        611666,
+        606208,
+        606458,
+        638749,
+        622749
+      ]
+    }
+  ],
+  "order": [
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ],
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ],
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ],
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ],
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ],
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ],
+    [
+      "simulate",
+      "save",
+      "load"
+    ],
+    [
+      "save",
+      "load",
+      "simulate"
+    ],
+    [
+      "load",
+      "simulate",
+      "save"
+    ]
+  ],
+  "warmup_batches": 3,
+  "revision": "98052cb83d4b589d758cd505efbf3994745c7a14fd0b0a68d1ad6d9ccbc48a02",
+  "dirty": false,
+  "classification": "release",
+  "environment": {
+    "os": "linux",
+    "kernel": "Linux 7.3.0-11-1-ARCH aarch64",
+    "cpu": "Apple M1 Pro",
+    "parallelism": 10,
+    "governor": "performance",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "target": "aarch64-unknown-linux-gnu",
+    "profile": "release",
+    "optimization": "3",
+    "rustflags": ""
+  }
+}

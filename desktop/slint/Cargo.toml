@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ebbstreet-slint"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[dependencies]
+ebbstreet-engine = { path = "../../crates/engine" }
+ebbstreet-graphics = { path = "../../graphics", features = ["readback"] }
+ebbstreet-storage = { path = "../../crates/storage" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "unstable-winit-030", "renderer-femtovg", "accessibility", "compat-1-18"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.1"
+
+[features]
+diagnostics = []

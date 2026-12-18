@@ -1,0 +1,529 @@
+{
+  "clients": {
+    "egui": {
+      "executable_bytes": 17715680,
+      "graph": {
+        "dependencies": 203,
+        "depth": 15,
+        "direct": 8,
+        "duplicate_names": 8,
+        "duplicate_versions": {
+          "foldhash": [
+            "0.1.5",
+            "0.2.0"
+          ],
+          "hashbrown": [
+            "0.15.5",
+            "0.16.1",
+            "0.17.2"
+          ],
+          "linux-raw-sys": [
+            "0.12.1",
+            "0.4.15"
+          ],
+          "miniz_oxide": [
+            "0.8.9",
+            "0.9.1"
+          ],
+          "rustix": [
+            "0.38.44",
+            "1.1.6"
+          ],
+          "syn": [
+            "2.0.119",
+            "3.0.10"
+          ],
+          "thiserror": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "thiserror-impl": [
+            "1.0.69",
+            "2.0.21"
+          ]
+        },
+        "edges": 507,
+        "transitive_only": 195
+      },
+      "lines": {
+        "build_script": 0,
+        "rust": 725,
+        "slint": 0,
+        "tests": 169,
+        "wgsl": 26
+      },
+      "replay": {
+        "exit_code": 0,
+        "status": "match",
+        "stdout": "ticks=2 hash=33672fc7f241de1d"
+      }
+    },
+    "gpui": {
+      "executable_bytes": 41776912,
+      "graph": {
+        "dependencies": 487,
+        "depth": 22,
+        "direct": 6,
+        "duplicate_names": 21,
+        "duplicate_versions": {
+          "ashpd": [
+            "0.13.13",
+            "0.14.3"
+          ],
+          "font-types": [
+            "0.11.3",
+            "0.12.7"
+          ],
+          "fontdb": [
+            "0.23.0",
+            "0.24.0"
+          ],
+          "getrandom": [
+            "0.2.17",
+            "0.3.4",
+            "0.4.4"
+          ],
+          "harfrust": [
+            "0.12.0",
+            "0.5.2"
+          ],
+          "hashbrown": [
+            "0.14.5",
+            "0.16.1",
+            "0.17.2"
+          ],
+          "miniz_oxide": [
+            "0.8.9",
+            "0.9.1"
+          ],
+          "pastey": [
+            "0.1.1",
+            "0.2.3"
+          ],
+          "pollster": [
+            "0.4.0",
+            "1.0.3"
+          ],
+          "rand": [
+            "0.8.8",
+            "0.9.5"
+          ],
+          "rand_chacha": [
+            "0.3.1",
+            "0.9.0"
+          ],
+          "rand_core": [
+            "0.6.4",
+            "0.9.5"
+          ],
+          "read-fonts": [
+            "0.37.0",
+            "0.41.0",
+            "0.47.0"
+          ],
+          "rustc-hash": [
+            "1.1.0",
+            "2.1.5"
+          ],
+          "skrifa": [
+            "0.40.0",
+            "0.44.0",
+            "0.50.0"
+          ],
+          "spin": [
+            "0.10.1",
+            "0.9.9"
+          ],
+          "syn": [
+            "2.0.119",
+            "3.0.10"
+          ],
+          "thiserror": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "thiserror-impl": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "zbus": [
+            "5.19.0",
+            "6.7.0"
+          ],
+          "zbus_macros": [
+            "5.19.0",
+            "6.7.0"
+          ]
+        },
+        "edges": 1350,
+        "transitive_only": 481
+      },
+      "lines": {
+        "build_script": 0,
+        "rust": 406,
+        "slint": 0,
+        "tests": 55,
+        "wgsl": 0
+      },
+      "replay": {
+        "exit_code": 0,
+        "status": "match",
+        "stdout": "ticks=2 hash=33672fc7f241de1d"
+      }
+    },
+    "iced": {
+      "executable_bytes": 25552688,
+      "graph": {
+        "dependencies": 240,
+        "depth": 17,
+        "direct": 5,
+        "duplicate_names": 24,
+        "duplicate_versions": {
+          "bit-set": [
+            "0.11.1",
+            "0.8.0"
+          ],
+          "bit-vec": [
+            "0.10.2",
+            "0.8.0"
+          ],
+          "calloop": [
+            "0.13.0",
+            "0.14.5"
+          ],
+          "calloop-wayland-source": [
+            "0.3.0",
+            "0.4.2"
+          ],
+          "codespan-reporting": [
+            "0.12.0",
+            "0.13.1"
+          ],
+          "foldhash": [
+            "0.1.5",
+            "0.2.0"
+          ],
+          "font-types": [
+            "0.10.1",
+            "0.12.7"
+          ],
+          "glow": [
+            "0.16.0",
+            "0.18.0"
+          ],
+          "hashbrown": [
+            "0.15.5",
+            "0.16.1",
+            "0.17.2"
+          ],
+          "linux-raw-sys": [
+            "0.12.1",
+            "0.4.15"
+          ],
+          "naga": [
+            "27.0.3",
+            "31.0.1"
+          ],
+          "read-fonts": [
+            "0.35.0",
+            "0.47.0"
+          ],
+          "rustc-hash": [
+            "1.1.0",
+            "2.1.5"
+          ],
+          "rustix": [
+            "0.38.44",
+            "1.1.6"
+          ],
+          "skrifa": [
+            "0.37.0",
+            "0.50.0"
+          ],
+          "smithay-client-toolkit": [
+            "0.19.2",
+            "0.20.0"
+          ],
+          "spirv": [
+            "0.3.0+sdk-1.3.268.0",
+            "0.4.0+sdk-1.4.341.0"
+          ],
+          "syn": [
+            "2.0.119",
+            "3.0.10"
+          ],
+          "thiserror": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "thiserror-impl": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "wgpu": [
+            "27.0.1",
+            "31.0.1"
+          ],
+          "wgpu-core": [
+            "27.0.3",
+            "31.0.1"
+          ],
+          "wgpu-hal": [
+            "27.0.4",
+            "31.0.1"
+          ],
+          "wgpu-types": [
+            "27.0.1",
+            "31.0.1"
+          ]
+        },
+        "edges": 702,
+        "transitive_only": 235
+      },
+      "lines": {
+        "build_script": 0,
+        "rust": 535,
+        "slint": 0,
+        "tests": 132,
+        "wgsl": 0
+      },
+      "replay": {
+        "exit_code": 0,
+        "status": "match",
+        "stdout": "ticks=2 hash=33672fc7f241de1d"
+      }
+    },
+    "no-ui": {
+      "executable_bytes": 11784672,
+      "graph": {
+        "dependencies": 136,
+        "depth": 14,
+        "direct": 2,
+        "duplicate_names": 6,
+        "duplicate_versions": {
+          "hashbrown": [
+            "0.16.1",
+            "0.17.2"
+          ],
+          "linux-raw-sys": [
+            "0.12.1",
+            "0.4.15"
+          ],
+          "rustix": [
+            "0.38.44",
+            "1.1.6"
+          ],
+          "syn": [
+            "2.0.119",
+            "3.0.10"
+          ],
+          "thiserror": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "thiserror-impl": [
+            "1.0.69",
+            "2.0.21"
+          ]
+        },
+        "edges": 334,
+        "transitive_only": 134
+      },
+      "lines": {
+        "build_script": 0,
+        "rust": 10,
+        "slint": 0,
+        "tests": 26,
+        "wgsl": 0
+      },
+      "replay": {
+        "exit_code": 0,
+        "status": "match",
+        "stdout": "ticks=2 hash=33672fc7f241de1d"
+      }
+    },
+    "raw": {
+      "executable_bytes": 12041104,
+      "graph": {
+        "dependencies": 137,
+        "depth": 14,
+        "direct": 4,
+        "duplicate_names": 6,
+        "duplicate_versions": {
+          "hashbrown": [
+            "0.16.1",
+            "0.17.2"
+          ],
+          "linux-raw-sys": [
+            "0.12.1",
+            "0.4.15"
+          ],
+          "rustix": [
+            "0.38.44",
+            "1.1.6"
+          ],
+          "syn": [
+            "2.0.119",
+            "3.0.10"
+          ],
+          "thiserror": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "thiserror-impl": [
+            "1.0.69",
+            "2.0.21"
+          ]
+        },
+        "edges": 337,
+        "transitive_only": 133
+      },
+      "lines": {
+        "build_script": 0,
+        "rust": 556,
+        "slint": 0,
+        "tests": 111,
+        "wgsl": 0
+      },
+      "replay": {
+        "exit_code": 0,
+        "status": "match",
+        "stdout": "ticks=2 hash=33672fc7f241de1d"
+      }
+    },
+    "slint": {
+      "executable_bytes": 34488144,
+      "graph": {
+        "dependencies": 445,
+        "depth": 21,
+        "direct": 5,
+        "duplicate_names": 25,
+        "duplicate_versions": {
+          "bit-set": [
+            "0.10.0",
+            "0.11.1"
+          ],
+          "bit-vec": [
+            "0.10.2",
+            "0.9.1"
+          ],
+          "calloop": [
+            "0.13.0",
+            "0.14.5"
+          ],
+          "calloop-wayland-source": [
+            "0.3.0",
+            "0.4.2"
+          ],
+          "hashbrown": [
+            "0.14.5",
+            "0.16.1",
+            "0.17.2"
+          ],
+          "linux-raw-sys": [
+            "0.12.1",
+            "0.4.15",
+            "0.9.4"
+          ],
+          "miniz_oxide": [
+            "0.8.9",
+            "0.9.1"
+          ],
+          "naga": [
+            "30.0.2",
+            "31.0.1"
+          ],
+          "naga-types": [
+            "30.0.2",
+            "31.0.1"
+          ],
+          "read-fonts": [
+            "0.41.0",
+            "0.47.0"
+          ],
+          "rustc-hash": [
+            "1.1.0",
+            "2.1.5"
+          ],
+          "rustix": [
+            "0.38.44",
+            "1.1.6"
+          ],
+          "skrifa": [
+            "0.44.0",
+            "0.50.0"
+          ],
+          "smithay-client-toolkit": [
+            "0.19.2",
+            "0.20.0"
+          ],
+          "smol_str": [
+            "0.2.2",
+            "0.3.7"
+          ],
+          "syn": [
+            "2.0.119",
+            "3.0.10"
+          ],
+          "thiserror": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "thiserror-impl": [
+            "1.0.69",
+            "2.0.21"
+          ],
+          "tiny-skia": [
+            "0.11.4",
+            "0.12.0"
+          ],
+          "tiny-skia-path": [
+            "0.11.4",
+            "0.12.0"
+          ],
+          "wgpu": [
+            "30.0.2",
+            "31.0.1"
+          ],
+          "wgpu-core": [
+            "30.0.2",
+            "31.0.1"
+          ],
+          "wgpu-hal": [
+            "30.0.2",
+            "31.0.1"
+          ],
+          "wgpu-naga-bridge": [
+            "30.0.2",
+            "31.0.1"
+          ],
+          "wgpu-types": [
+            "30.0.2",
+            "31.0.1"
+          ]
+        },
+        "edges": 1375,
+        "transitive_only": 440
+      },
+      "lines": {
+        "build_script": 3,
+        "rust": 384,
+        "slint": 229,
+        "tests": 111,
+        "wgsl": 0
+      },
+      "replay": {
+        "exit_code": 0,
+        "status": "match",
+        "stdout": "ticks=2 hash=33672fc7f241de1d"
+      }
+    }
+  },
+  "dirty": false,
+  "expected_replay": "ticks=2 hash=33672fc7f241de1d",
+  "profile": "release",
+  "replay_requested": true,
+  "revision": "98052cb83d4b589d758cd505efbf3994745c7a14fd0b0a68d1ad6d9ccbc48a02",
+  "study_compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "target": "aarch64-unknown-linux-gnu"
+}

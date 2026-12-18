@@ -1,0 +1,32 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<svg class="illustration" viewBox="0 0 64 52" aria-hidden="true" stroke="#233b3c" stroke-width="2.3" stroke-linejoin="round">
+  {id !== 'homes' && <path d="M2 40q5 4 10 0t10 0 10 0 10 0 10 0 10 0M11 47h14m5 0h16" fill="none" stroke-width="2.4" stroke="#398a8b"/>}
+  {id === 'ferry' && <>
+    <path fill="#de6835" d="M25 17V4h8v13M40 17V8h5v9Z"/>
+    <path fill="#fff0c7" d="M11 30v-9h8v-7h25l7 16Z"/>
+    <path fill="#e87138" d="M5 28h55L49 40H14Z"/>
+    <path d="M8 32h47M16 14h31M25 21h4m4 0h4m4 0h4" stroke-width="3.5"/>
+  </>}
+  {id === 'causeway' && <>
+    <path fill="#d6995c" d="M4 21h56v17H4z"/>
+    <path fill="#f5d994" d="M4 21 9 12h46l5 9z"/>
+    <path d="M3 28h57M15 21v7m17-7v7m17-7v7M24 28v10m17-10v10" stroke="#895941" stroke-width="2"/>
+    <path d="M5 9v10m13-9v9m27-9v9M58 9v10M3 11h57"/>
+  </>}
+  {id === 'bridge' && <>
+    <path d="M4 21Q31-7 60 21v10Q32 7 4 31Z" fill="#dda55c"/>
+    <path fill="#bb6036" d="M4 29h9v9H4Zm47 0h9v9h-9Z"/>
+    <path d="M3 16Q32-9 61 16M10 9v8m11-14v8m22-8v8m11-2v8M3 32h11m36 0h11" fill="none"/>
+  </>}
+  {id === 'homes' && <>
+    <path fill="#aec06c" d="M2 43h60v4H2z"/>
+    <path fill="#f3dcb4" d="M5 20h29v22H5z"/>
+    <path fill="#408d85" d="M2 21 9 6h21l7 15Z"/>
+    <path d="M10 27h6v6h-6zm15-3h33v19H25z" fill="#ffefc9"/>
+    <path d="M45 16V8h6v8m-29 9 6-12h26l7 12Z" fill="#d8683c"/>
+    <path d="M30 30h6v7h-6zm17 1h6v12h-6Z" fill="#538d88"/>
+  </>}
+</svg>

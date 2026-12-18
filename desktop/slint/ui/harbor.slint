@@ -1,0 +1,229 @@
+import { AboutSlint, Button } from "std-widgets.slint";
+
+component Metric inherits VerticalLayout {
+    in property <string> name;
+    in property <string> value;
+    alignment: center;
+    spacing: 3px;
+    Text { text: root.name; color: #9cdbcc; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+    Text { text: root.value; color: #fff4dc; font-size: 21px; font-weight: 700; }
+}
+
+component Action inherits Rectangle {
+    in property <string> label;
+    in property <string> hint;
+    in property <string> cost;
+    in property <bool> selected;
+    callback clicked;
+    border-radius: 7px;
+    background: tap.pressed ? #e2aa48 : selected ? #ffca67 : tap.has-hover ? #fff9e8 : #f4ead2;
+    border-color: keyboard.has-focus ? #317e81 : selected ? #daa031 : #cebf9f;
+    border-width: keyboard.has-focus ? 3px : 1px;
+    accessible-role: button;
+    accessible-label: label + " " + cost + " " + hint;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: keyboard;
+    keyboard := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return) { root.clicked(); return accept; }
+            return reject;
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+        padding-left: 12px;
+        padding-right: 12px;
+        HorizontalLayout {
+            Text {
+                text: root.label;
+                color: #15333b;
+                font-weight: 650;
+                horizontal-alignment: root.cost == "" ? center : left;
+                font-size: 15px;
+            }
+            if root.cost != "": Text {
+                text: root.cost; font-weight: 650; font-size: 13px;
+                horizontal-alignment: right; color: #215a57;
+            }
+        }
+        if root.hint != "": Text { text: root.hint; font-size: 13px; color: #39504d; }
+    }
+    tap := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { keyboard.focus(); root.clicked(); }
+    }
+}
+
+export component HarborWindow inherits Window {
+    title: "Ebbstreet · Bellwether Cut · Slint";
+    preferred-width: 1152px;
+    preferred-height: 720px;
+    min-width: 712px;
+    min-height: 420px;
+    private property <bool> compact: root.height < 610px;
+    background: #15333b;
+    in property <image> chart;
+    in property <bool> replay;
+    in-out property <string> coins;
+    in-out property <string> high;
+    in-out property <string> tide;
+    in-out property <string> loaves;
+    in-out property <string> advice;
+    in property <string> shifts;
+    in property <string> cycle;
+    in property <string> flour;
+    in property <string> low;
+    in property <string> delivery;
+    in property <string> cost;
+    in property <string> remaining;
+    in property <string> playback;
+    in property <string> build;
+    in property <bool> east;
+    in property <string> ferry-price;
+    in property <string> fill-price;
+    in property <string> bridge-price;
+    in property <string> homes-price;
+    callback choose(string);
+    forward-focus: shortcuts;
+
+    MenuBar {
+        Menu {
+            title: "Ebbstreet";
+            MenuItem { title: "Save snapshot"; activated => { root.choose("s"); } }
+            MenuItem { title: "New city…"; activated => { root.choose("r"); } }
+            MenuItem { title: "About Ebbstreet"; activated => { credits.show(); } }
+        }
+    }
+    credits := PopupWindow {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        width: 360px;
+        height: 198px;
+        Rectangle {
+            background: white;
+            VerticalLayout {
+                padding: 20px; spacing: 10px;
+                Text { text: "Ebbstreet · Bellwether Cut"; font-size: 19px; font-weight: 700; color: #15333b; }
+                AboutSlint { }
+                Button { text: "Close"; clicked => { credits.close(); } }
+            }
+        }
+    }
+
+    shortcuts := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Tab || event.text == Key.Backtab) { return reject; }
+            if (!event.repeat) { root.choose(event.text); }
+            return accept;
+        }
+
+        VerticalLayout {
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
+            HorizontalLayout {
+                padding-left: 14px; padding-right: 14px;
+                spacing: root.width < 960px ? 11px : 22px; height: root.compact ? 57px : 76px;
+                VerticalLayout {
+                    width: root.width < 960px ? 150px : 198px; alignment: center;
+                    Text { text: "Ebbstreet"; color: #ffca67; font-weight: 800; font-size: root.compact ? 21px : 27px; }
+                    Text { text: "BELLWETHER CUT"; color: #fff4dc; font-size: 12px; letter-spacing: 2px; }
+                }
+                Metric { name: "COINS"; value: root.coins; }
+                Metric { name: "FLOUR"; value: root.flour; }
+                Metric { name: "LOAVES"; value: root.loaves + " / 100"; }
+                Metric { name: "SHIFTS"; value: root.shifts + " / 16"; }
+                Metric { name: "CYCLE"; value: root.cycle + " / 10"; }
+                Metric { name: root.tide; value: root.remaining + " s"; }
+            }
+            HorizontalLayout {
+                VerticalLayout {
+                    chart-box := Rectangle {
+                        background: #226c74;
+                        if chart-box.height > chart-box.width * 0.88: Text {
+                            y: parent.height / 4 - parent.width * 0.15625 - 12px;
+                            width: parent.width; horizontal-alignment: center;
+                            text: "WEST BANK      /      EAST BANK";
+                            color: #bde4d6; letter-spacing: 2px; font-weight: 600;
+                        }
+                        Image {
+                            width: parent.width;
+                            height: parent.height;
+                            source: root.chart;
+                            image-fit: contain;
+                            accessible-role: image;
+                            accessible-label: "Homes on the west bank, bakery to the east. " + root.tide;
+                        }
+                        if chart-box.height > chart-box.width * 0.88: Text {
+                            y: parent.height * 0.75 + parent.width * 0.15625 - 12px;
+                            width: parent.width; horizontal-alignment: center;
+                            text: "Homes to bakery   /   " + root.tide;
+                            color: #fff4dc; font-size: 16px;
+                        }
+                    }
+                    Rectangle {
+                        height: root.compact ? 52px : 61px;
+                        background: #1a5e60;
+                        HorizontalLayout {
+                            spacing: 16px; padding-left: 18px; padding-right: 18px;
+                            Metric { name: "LOW WATER"; value: root.low + " bakers"; }
+                            Metric { name: "HIGH WATER"; value: root.high + " bakers"; }
+                            Metric { name: "DELIVERY"; value: root.delivery + " flour"; }
+                            Metric { name: "UPKEEP"; value: root.cost + " / shift"; }
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 276px;
+                    background: #fff8e9;
+                    VerticalLayout {
+                        spacing: root.compact ? 4px : 8px;
+                        padding: root.compact ? 8px : 15px;
+                        if !root.compact: Text { vertical-stretch: 0; text: "Plan a crossing"; font-size: 21px; font-weight: 750; color: #15333b; }
+                        Text {
+                            text: "Bake 100 loaves over at least 16 shifts. Finish cycle 10 with no debt.";
+                            vertical-stretch: 0; wrap: word-wrap; color: #315958; font-size: 14px;
+                        }
+                        Action {
+                            label: "1   Tidal lane"; selected: root.build == "lane";
+                            cost: self.selected ? "Active" : "Free"; hint: "Walk at low water only";
+                            min-height: root.compact ? 36px : 55px; clicked => { root.choose("1"); }
+                        }
+                        Action {
+                            label: "2   Ferry"; selected: root.build == "ferry";
+                            cost: self.selected ? "Active" : root.ferry-price; hint: "4 at high water · upkeep +3";
+                            min-height: root.compact ? 36px : 55px; clicked => { root.choose("2"); }
+                        }
+                        Action {
+                            label: "3   Causeway"; selected: root.build == "causeway";
+                            cost: self.selected ? "Active" : root.fill-price; hint: "6 at high water · blocks flour";
+                            min-height: root.compact ? 36px : 55px; clicked => { root.choose("3"); }
+                        }
+                        Action {
+                            label: "4   Bridge"; selected: root.build == "bridge";
+                            cost: self.selected ? "Active" : root.bridge-price; hint: "6 at high water · upkeep +1";
+                            min-height: root.compact ? 36px : 55px; clicked => { root.choose("4"); }
+                        }
+                        Action {
+                            label: "5   East homes"; selected: root.east;
+                            cost: self.selected ? "Built" : root.homes-price; hint: "3 more bakers at both tides";
+                            min-height: root.compact ? 36px : 55px; clicked => { root.choose("5"); }
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                height: root.compact ? 52px : 67px; padding: root.compact ? 7px : 13px; spacing: 8px;
+                Text {
+                    text: root.advice; color: #fff4dc; font-size: root.width < 960px ? 12px : 15px; wrap: word-wrap;
+                    vertical-alignment: center; horizontal-stretch: 1;
+                }
+                Action { label: "Save"; width: root.width < 960px ? 62px : 75px; clicked => { root.choose("s"); } }
+                Action { label: "New"; width: root.width < 960px ? 62px : 75px; clicked => { root.choose("r"); } }
+                Action { label: "Step"; width: root.width < 960px ? 62px : 75px; clicked => { root.choose("."); } }
+                Action { label: "−"; width: root.width < 960px ? 38px : 44px; clicked => { root.choose("-"); } }
+                Action { label: root.replay ? "Replay" : root.playback; selected: true; width: root.width < 960px ? 114px : 129px; clicked => { root.choose(" "); } }
+                Action { label: "+"; width: root.width < 960px ? 38px : 44px; clicked => { root.choose("+"); } }
+            }
+        }
+    }
+}

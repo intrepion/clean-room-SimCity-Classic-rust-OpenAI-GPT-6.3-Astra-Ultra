@@ -1,0 +1,2 @@
+# Avoid copying unrelated workspace builds into the mutation sandbox.
+gitignore = true

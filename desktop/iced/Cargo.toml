@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ebbstreet-iced"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[dependencies]
+ebbstreet-engine = { path = "../../crates/engine" }
+ebbstreet-storage = { path = "../../crates/storage" }
+ebbstreet-graphics = { path = "../../graphics", features = ["readback", "window"] }
+iced = { version = "=0.14.0", default-features = false, features = ["wgpu", "image-without-codecs", "crisp", "thread-pool", "x11", "wayland"] }
+iced_runtime = "=0.14.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dev-dependencies]
+iced_test = "=0.14.0"

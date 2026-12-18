@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ebbstreet-gpui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+ebbstreet-engine = {path="../../crates/engine"}
+ebbstreet-storage = {path="../../crates/storage"}
+ebbstreet-graphics = {path="../../graphics", features=["readback"]}
+gpui = "=0.3.0"
+gpui_platform = {version="=0.3.0", features=["wayland","x11","runtime_shaders","font-kit"]}
+image = {version="=0.25.10", default-features=false}

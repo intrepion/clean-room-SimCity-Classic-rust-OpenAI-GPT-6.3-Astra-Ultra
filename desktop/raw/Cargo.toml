@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ebbstreet-raw"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[dependencies]
+ebbstreet-engine = { path = "../../crates/engine" }
+ebbstreet-storage = { path = "../../crates/storage" }
+ebbstreet-graphics = { path = "../../graphics", features = ["window"] }
+winit = "=0.30.13"
+
+[lints.rust]
+unsafe_code = "forbid"
