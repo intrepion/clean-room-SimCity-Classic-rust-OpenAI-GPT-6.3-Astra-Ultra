@@ -17,6 +17,17 @@ cargo check --workspace --locked --target wasm32-unknown-unknown
 
 Rustup reads rust-toolchain.toml on the first Cargo command. This is the first playable scenario in the [implementation milestones](https://github.com/intrepion/clean-room-SimCity-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones).
 
+## Check a city without a display
+
+Create the same starter city as the graphical clients, then verify its saved command history. Supply a new file name for each export. Replace `starter.json` in the second command with a sandbox file from the browser or desktop to inspect another city.
+
+```sh
+cargo run --release --locked -p ebbstreet-headless -- starter --save starter.json
+cargo run --release --locked -p ebbstreet-headless -- town starter.json
+```
+
+Both starter commands report 240 residents, 120 jobs, 3,931 coins and hash `3ecd6df0444a5b86` at tick 150. The sandbox has its own [rules and replay format](docs/town-rules.md). Bellwether Cut saves still use the original `replay` command.
+
 ## Play Bellwether Cut headlessly
 
 Keep your bakery supplied for ten cycles. Earn at least 100 loaves and 16 staffed shifts with a nonnegative treasury by tick 6000. Continue afterward to explore a different plan. The city starts with 70 coins, six flour and one tidal lane.
