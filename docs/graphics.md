@@ -75,3 +75,5 @@ The chart geometry, terrain contours, buildings, vessels, walkers, lettering and
 ## Offscreen compatibility adapter
 
 The optional `readback` feature lets a toolkit consume frames without matching the version of its own rendering API. It retains a 960 × 600 RGBA8 sRGB texture and a staging buffer. Each successful call renders one world, copies the texture into the buffer, waits for GPU completion, maps the buffer and returns an owned CPU copy. This transfers exactly 2,304,000 bytes per captured frame before any conversion or upload by the receiving framework. The fixed width makes the stride 3,840 bytes, meeting wgpu's 256-byte alignment. These byte counts follow from the image format. Actual transfer latency remains unmeasured.
+
+If MSVC reports LNK1104 for a long dependency DLL output path, choose a shorter checkout or set a short local target directory in PowerShell with `$env:CARGO_TARGET_DIR = "$env:TEMP\\ebb"` before building. Clear this override before measuring independent builds.
