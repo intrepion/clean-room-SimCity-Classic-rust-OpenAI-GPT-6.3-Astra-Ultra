@@ -21,8 +21,9 @@ struct FileChecks {
       precondition(
         (try? Checkpoints.read(url)) == nil, "Invalid or oversized data crossed the FFI.")
     }
-    let restored = try Checkpoints.read(b)
-    precondition(restored == "{\"tick\":18}")
-    precondition(Set(retained) == [a, b], "The player can restore either checkpoint.")
+    let restored = try retained.map(Checkpoints.read)
+    precondition(
+      restored.count == 2 && Set(restored) == ["{\"tick\":17}", "{\"tick\":18}"],
+      "The player can restore either checkpoint.")
   }
 }
