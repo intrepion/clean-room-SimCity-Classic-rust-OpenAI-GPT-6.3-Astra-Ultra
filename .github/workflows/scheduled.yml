@@ -21,7 +21,8 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo install cargo-audit --version 0.23.0 --locked
-      - run: cargo audit --deny warnings
+      - run: bash scripts/tests/audit.sh
+      - run: bash scripts/audit.sh
   codeql:
     runs-on: ubuntu-latest
     permissions:
