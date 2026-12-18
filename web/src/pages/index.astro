@@ -39,8 +39,24 @@ const plans = [
         <div class="map">
           <canvas id="chart" width="960" height="600" role="img" aria-label="Harbor chart" aria-describedby="chart-alt"></canvas>
           <p id="chart-alt" hidden>Homes on the west bank face a bakery on the east. A north-south channel carries flour barges through the crossing. Use Harbor works to plan changes.</p>
-          <span class="pin west">Homes</span>
-          <span class="pin east">Bakery</span>
+          <div id="commute" hidden>
+            <svg viewBox="0 0 960 600" role="img" aria-label="High tide route to the bakery" aria-describedby="reason">
+              <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path id="route-line"/>
+                <use href="#route-line" stroke="#ffda70" stroke-width="7" stroke-dasharray="10 14"/>
+                <path id="local-route" stroke="#ffda70" stroke-width="8" stroke-dasharray="8 12" d="M708 369H666V300H661V264"/>
+                <circle cx="170" cy="254" r="11" fill="#fff9e9" stroke="#143841" stroke-width="5"/>
+                <circle cx="661" cy="264" r="11" fill="#ffda70" stroke="#143841" stroke-width="5"/>
+                <g id="flooded" transform="translate(350 300)">
+                  <circle r="20" fill="#b03f22" stroke="#fffae9" stroke-width="4"/>
+                  <path d="M-7 -7 7 7M-7 7 7 -7" stroke="#fffae9" stroke-width="5"/>
+                </g>
+              </g>
+            </svg>
+            <span>High tide route</span>
+          </div>
+          <button class="pin west" aria-pressed="false" title="Trace the high tide route">Homes</button>
+          <button class="pin east" aria-pressed="false" title="Trace the high tide route">Bakery</button>
           <span id="preview" hidden>Preview</span>
           <svg class="compass" viewBox="0 0 84 96" fill="#fff6ce" aria-hidden="true">
             <text x="42" y="13" text-anchor="middle" font-size="17" font-weight="700">N</text>
@@ -125,7 +141,7 @@ const plans = [
       <h3>One shift per tide</h3>
       <p>Bakers walk across the lane at low tide. At high tide, the lane disappears and a barge brings flour. At the end of each shift, one baker turns one sack of flour into one loaf worth one coin. Upkeep is paid every shift.</p>
       <h3>Plan the crossing</h3>
-      <p>A ferry carries four workers at high tide. A causeway keeps everyone moving but blocks the barge. A bridge lets both through. Homes add three bakers on the bakery bank.</p>
+      <p>Select Homes or Bakery on the map to trace the high tide route. Preview a project to see how it changes the trip. A ferry carries four workers at high tide. A causeway keeps everyone moving but blocks the barge. A bridge lets both through. Homes add three bakers on the bakery bank.</p>
       <p>Preview a project to see low and high crews, the high tide flour delivery and upkeep in coins. Construction is immediate. Replacing a crossing does not refund its cost.</p>
       <h3>Watch or step</h3>
       <p>Use Play or press Space to run. Step advances one tenth of a second. Next tide finishes the shift. Opening the guide or planning a project pauses play.</p>

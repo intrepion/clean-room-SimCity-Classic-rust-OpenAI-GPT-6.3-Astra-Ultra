@@ -14,6 +14,7 @@ async function start() {
   let game = Game.start();
   let proposed: Game | undefined;
   let plan = '';
+  let tracing = false;
   let running = false;
   let speed = 1;
   let last = 0;
@@ -47,6 +48,31 @@ async function start() {
   new ResizeObserver(draw).observe(canvas);
   Chart.open(canvas).then(instance => { chart = instance; draw(); }).catch(chartError);
 
+  function route(city: Game) {
+    const floods = city.built('lane');
+    const ferry = city.built('ferry');
+    const toShore = 'M170 254 V300 H350';
+    const crossing = ferry ? 'V334 H610 V300' : 'H610';
+    byId('route-line').setAttribute('d', floods ? toShore : toShore + crossing + 'H661 V264');
+    byId('flooded').style.display = floods ? '' : 'none';
+    byId('local-route').style.display = city.built('homes') ? '' : 'none';
+    const crew = city.workers(true);
+    const reason = floods
+      ? 'The lane floods. ' + (crew ? 'Only the ' + crew + ' bakers living by the ovens can work.' : 'No bakers can cross from the west bank at high tide.')
+      : !city.delivery() ? 'The causeway lets ' + crew + ' bakers work but blocks the flour barge.'
+      : ferry ? 'With the ferry, ' + crew + ' bakers can work at high tide. Barges still get through.'
+      : 'The bridge lets ' + crew + ' bakers work while barges pass underneath.';
+    set('reason', reason);
+  }
+
+  function trace(next: boolean) {
+    tracing = next;
+    if (tracing) play(false);
+    byId('commute').hidden = !tracing;
+    for (const pin of buttons('.pin')) pin.ariaPressed = String(tracing);
+    update();
+  }
+
   function update() {
     const projected = proposed ?? game;
     set('money', game.money());
@@ -78,7 +104,8 @@ async function start() {
     byId('confirm').hidden = !proposed;
     byId('preview').hidden = !proposed;
     if (proposed) set('build', 'Build for ' + Game.cost(plan) + ' coins');
-    set('reason', !projected.delivery() ? 'The causeway blocks flour deliveries.'
+    if (tracing) route(projected);
+    else set('reason', !projected.delivery() ? 'The causeway blocks flour deliveries.'
       : !projected.workers(true) ? 'Bakers cannot reach the ovens at high tide.'
       : 'Both shifts have workers and a clear shipping channel.');
   }
@@ -154,6 +181,14 @@ async function start() {
   for (const button of buttons('[data-plan]')) {
     button.onclick = () => preview(plan === button.dataset.plan ? '' : button.dataset.plan!);
   }
+  for (const pin of buttons('.pin')) pin.onclick = () => trace(!tracing);
+  canvas.onclick = event => {
+    // Bakery outline in the shared chart's 960 × 600 coordinates.
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) * 960 / bounds.width;
+    const y = (event.clientY - bounds.top) * 600 / bounds.height;
+    if (x >= 606 && x <= 718 && y >= 181 && y <= 269) trace(!tracing);
+  };
   byId('cancel').onclick = () => preview('');
   byId('build').onclick = () => {
     if (!proposed) return;
@@ -189,7 +224,10 @@ async function start() {
       event.preventDefault();
       play(!running);
     }
-    if (event.key === 'Escape' && proposed) preview('');
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      if (proposed) preview('');
+      else if (tracing) trace(false);
+    }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) play(false);

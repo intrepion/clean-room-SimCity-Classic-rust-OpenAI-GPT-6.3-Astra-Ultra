@@ -16,6 +16,8 @@ Open the printed address. For development use `npm run dev`. Run `npm run wasm` 
 
 The chart starts paused. Select a project under **Harbor works** to see the proposed map and forecast. **Build** buys it. **Cancel** or Escape discards the preview. Advancing time dismisses unbuilt plans. **Play** runs at the selected speed. Space toggles the clock when focus is outside a control. **Step** advances one tick. **Next tide** completes the current shift. Hiding the tab pauses time. The book button explains production, transport and victory conditions.
 
+Select the **Bakery** or **Homes** label on the map, or tap the bakery itself, to trace the route at high tide. The X marks the point where the flooded lane cuts off western homes. A project preview changes the route and worker forecast before any coins are spent. Select a label again or press Escape to leave this view. Accelerated play pauses at exactly tick 6000 even if a single frame would have passed the deadline.
+
 A simple successful run uses the ferry from tick zero. Advance twenty tides. The **Saves** panel should report tick 6000 and hash `76fa8d44ed996bd5`, the same fixture checked in the native engine tests. Play can continue after the result.
 
 ## Offline use and progress

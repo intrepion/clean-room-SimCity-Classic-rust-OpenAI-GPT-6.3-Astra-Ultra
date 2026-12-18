@@ -150,3 +150,40 @@ test('slow frames at 16× still pause at the exact challenge tick', async ({ pag
   await page.getByRole('button', { name: 'Saves', exact: true }).click();
   await expect(page.getByText('State 76fa8d44ed996bd5 · Tick 6000')).toBeVisible({ timeout: 1500 });
 });
+
+test('tracing the bakery trip explains changes before buying a crossing', async ({ page }) => {
+  await page.goto(process.env.BASE_PATH || '/');
+  const pin = page.getByRole('button', { name: 'Bakery', exact: true });
+  await expect(pin).toBeVisible({ timeout: 1500 });
+  await pin.click();
+  const route = page.getByRole('img', { name: 'High tide route to the bakery' });
+  await expect(route).toBeVisible();
+  const note = page.getByRole('status');
+  await expect(note).toContainText('The lane floods');
+  await page.getByRole('button', { name: 'Passenger ferry' }).click();
+  await expect(note).toContainText('4 bakers');
+  await expect(page.getByLabel('Treasury')).toHaveText('70');
+  await page.getByRole('button', { name: 'Solid causeway' }).click();
+  await expect(note).toContainText('blocks the flour barge');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(note).toContainText('The lane floods');
+  await page.keyboard.press('Escape');
+  await expect(route).toBeHidden();
+});
+
+test('touching the ovens on a phone traces the route even after a resize', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  await page.goto(process.env.BASE_PATH || '/');
+  const pin = page.getByRole('button', { name: 'Bakery', exact: true });
+  for (const [width, height] of [[390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    const chart = page.getByRole('img', { name: 'Harbor chart' });
+    await expect(chart).toBeVisible();
+    const size = await chart.boundingBox();
+    await chart.tap({ position: { x: size.width * 0.69, y: size.height * 0.39 } });
+    await expect(pin).toHaveAttribute('aria-pressed', 'true', { timeout: 1500 });
+    await pin.tap();
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+  }
+  await page.close();
+});
