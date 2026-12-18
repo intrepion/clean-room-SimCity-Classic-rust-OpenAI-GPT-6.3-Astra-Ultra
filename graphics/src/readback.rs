@@ -62,8 +62,23 @@ impl Readback {
         })
     }
     pub fn rgba(&mut self, city: &City, seconds: f32) -> Result<Vec<u8>, String> {
+        self.read(|m| Harbor::from(city).paint(m, seconds))
+    }
+
+    pub fn town_rgba(
+        &mut self,
+        town: &ebbstreet_engine::sandbox::Town,
+        left: u32,
+        top: u32,
+        cols: u32,
+        seconds: f32,
+    ) -> Result<Vec<u8>, String> {
+        self.read(|m| super::paint_town(m, town, left, top, cols, seconds))
+    }
+
+    fn read(&mut self, paint: impl FnOnce(&mut Mesh)) -> Result<Vec<u8>, String> {
         self.mesh.clear();
-        Harbor::from(city).paint(&mut self.mesh, seconds);
+        paint(&mut self.mesh);
         let mut encoder = self.device.create_command_encoder(&Default::default());
         self.painter.draw(
             &self.device,

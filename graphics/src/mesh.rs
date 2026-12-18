@@ -11,6 +11,8 @@ pub(crate) struct Vertex {
 #[derive(PartialEq)]
 pub struct Mesh {
     chart: Chart,
+    origin: [f32; 2],
+    scale: f32,
     pub(crate) vertices: Vec<Vertex>,
 }
 
@@ -18,6 +20,8 @@ impl Mesh {
     pub fn new(width: u32, height: u32) -> Self {
         Self {
             chart: Chart::new(width, height),
+            origin: [0., 0.],
+            scale: 1.,
             vertices: vec![],
         }
     }
@@ -28,8 +32,21 @@ impl Mesh {
         self.vertices.len()
     }
 
+    /// Draw in local chart coordinates, without clipping or adding a GPU pass.
+    pub fn panel(&mut self, x: f32, y: f32, scale: f32, draw: impl FnOnce(&mut Self)) {
+        let (origin, previous) = (self.origin, self.scale);
+        self.origin = [origin[0] + x * previous, origin[1] + y * previous];
+        self.scale *= scale;
+        draw(self);
+        self.origin = origin;
+        self.scale = previous;
+    }
+
     fn vertex(&self, [x, y]: [f32; 2], rgb: u32) -> Vertex {
-        let [x, y] = self.chart.point(x, y);
+        let [x, y] = self.chart.point(
+            self.origin[0] + x * self.scale,
+            self.origin[1] + y * self.scale,
+        );
         let [_, r, g, b] = rgb.to_be_bytes();
         Vertex {
             pos: [

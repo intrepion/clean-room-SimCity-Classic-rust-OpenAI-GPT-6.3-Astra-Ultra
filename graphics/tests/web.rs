@@ -8,3 +8,12 @@ pub async fn web_frame(
         .await?
         .draw(city, 0.)
 }
+
+pub async fn town_frame(
+    element: web_sys::HtmlCanvasElement,
+    town: &ebbstreet_engine::sandbox::Town,
+) -> Result<(), String> {
+    ebbstreet_graphics::Canvas::new(element)
+        .await?
+        .draw_town(town, 52, 57, 24, 0.)
+}
