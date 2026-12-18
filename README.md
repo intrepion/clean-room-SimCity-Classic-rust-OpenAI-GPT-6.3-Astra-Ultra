@@ -134,3 +134,42 @@ cd ..
 ```
 
 On Linux, use `npx playwright install --with-deps chromium` to install missing browser libraries. GitHub Actions builds and tests under the repository name. Only a push to main can deploy to Pages. [Web instructions](docs/web.md) cover path overrides, storage, browser fallbacks and offline troubleshooting.
+
+## Independent desktop toolkits
+
+Each of the following is an independently buildable Rust application with its own dependency graph and lockfile. Use the desktop prerequisites above. Linux also needs system fonts and the font, XCB, OpenGL and Vulkan development libraries. On Ubuntu use `sudo apt-get install libxcb1-dev libfontconfig1-dev libssl-dev libgl1-mesa-dev libvulkan-dev fonts-dejavu-core`. Use a short checkout path on Windows to avoid linker path limits.
+
+```sh
+cargo run --locked --release --manifest-path desktop/gpui/Cargo.toml
+cargo run --locked --release --manifest-path desktop/egui/Cargo.toml
+cargo run --locked --release --manifest-path desktop/slint/Cargo.toml
+cargo run --locked --release --manifest-path desktop/iced/Cargo.toml
+```
+
+All accept `-- --load fixtures/ferry-v1.json` or `-- --replay 6000`. For a fast presentation smoke test use `-- --replay 2`. Run the tests separately.
+
+```sh
+cargo test --locked --manifest-path desktop/gpui/Cargo.toml
+cargo test --locked --manifest-path desktop/egui/Cargo.toml
+cargo test --locked --manifest-path desktop/slint/Cargo.toml
+cargo test --locked --manifest-path desktop/iced/Cargo.toml
+```
+
+The [GPUI](docs/gpui.md), [egui](docs/egui.md), [Slint](docs/slint.md) and [Iced](docs/iced.md) guides describe controls, integration costs, diagnostic tests and limitations. Inspect all six graphs, then verify their built release executables in a graphical session.
+
+```sh
+cargo run --locked --manifest-path research/Cargo.toml --bin desktop -- --output results/graphs.json
+cargo run --locked --manifest-path research/Cargo.toml --bin desktop -- --replay --output results/desktop.json
+```
+
+Use `--debug` after the final `--` to inspect debug builds. See [desktop study](docs/desktop-study.md). To clean all six desktop build directories from Bash or zsh, use the following.
+
+```sh
+for ui in raw no-ui gpui egui slint iced; do cargo clean --manifest-path "desktop/$ui/Cargo.toml"; done
+```
+
+In PowerShell use the following.
+
+```powershell
+foreach ($ui in 'raw','no-ui','gpui','egui','slint','iced') { cargo clean --manifest-path "desktop/$ui/Cargo.toml" }
+```
