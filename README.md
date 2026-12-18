@@ -206,3 +206,40 @@ bash mobile/ios/run.sh
 ```
 
 For a device build use `bash mobile/ios/build.sh iphoneos`. The output is unsigned. Installation on a device requires signing with an Apple development team. See [iOS](docs/ios.md) for troubleshooting and device tests.
+
+## Host a local cooperative session
+
+The graphical clients are fully local. Two players can test the optional authoritative service via ConnectRPC on a trusted computer. The host and planner share one city. Only the host can run time forward. Use Linux, Bash, Rustup, a C compiler, curl, jq and OpenSSL. Run the following from the repository root in one shell. The session uses a new database to keep existing progress intact.
+
+```bash
+cargo test --locked --manifest-path server/Cargo.toml
+cargo build --locked --release --manifest-path server/Cargo.toml
+umask 077
+host_key="$(openssl rand -hex 32)"
+planner_key="$(openssl rand -hex 32)"
+session_dir="$(mktemp -d)"
+EBBSTREET_HOST_TOKEN="$host_key" EBBSTREET_PLANNER_TOKEN="$planner_key" \
+  EBBSTREET_DB="$session_dir/coop.sqlite3" server/target/release/ebbstreet-server &
+server_pid=$!
+```
+
+After the server reports that it is listening, use both credentials in the same shell.
+
+```bash
+harbor_call() {
+  printf 'Authorization: Bearer %s\n' "$1" |
+    curl -q --noproxy '*' -sS -H @- -H 'Connect-Protocol-Version: 1' \
+      -H 'Content-Type: application/json' --data "$3" \
+      "http://127.0.0.1:8787/ebbstreet.v1.Harbor/$2" | jq .
+}
+harbor_call "$host_key" Read '{}'
+harbor_call "$planner_key" Submit '{"expectedRevision":"1","requestId":"crossing","project":"ferry"}'
+harbor_call "$host_key" Submit '{"expectedRevision":"2","requestId":"play","ticks":6000}'
+harbor_call "$planner_key" Read '{}'
+kill -INT "$server_pid"
+wait "$server_pid"
+unset host_key planner_key
+printf 'Session folder %s\n' "$session_dir"
+```
+
+Expect revision 3 and the ferry hash. If a revision conflicts, read the current state and decide whether to resubmit. Never forward the local port. Temporary files may disappear on reboot. [Server guide](docs/server.md) explains persistent play, export, authentication, retries and conflict handling. Use `cargo clean --manifest-path server/Cargo.toml` for server builds only.

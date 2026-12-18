@@ -1,0 +1,28 @@
+syntax = "proto3";
+package ebbstreet.v1;
+
+service Harbor {
+  rpc Read(ReadRequest) returns (Snapshot);
+  rpc Submit(SubmitRequest) returns (Snapshot);
+}
+
+message ReadRequest {}
+
+message SubmitRequest {
+  uint64 expected_revision = 1;
+  string request_id = 2;
+  string project = 3; // lane, ferry, causeway, bridge, homes
+  uint32 ticks = 4; // host only, mutually exclusive with project
+}
+
+message Snapshot {
+  uint64 revision = 1;
+  string state_hash = 2;
+  uint64 tick = 3;
+  sint64 coins = 4;
+  string save_json = 5;
+  uint64 applied_revision = 6; // set on successful Submit, including retries
+  uint64 loaves = 7;
+  uint64 shifts = 8;
+  string status = 9;
+}

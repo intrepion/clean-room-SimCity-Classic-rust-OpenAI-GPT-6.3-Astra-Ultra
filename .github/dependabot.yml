@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directories: ['/', '/research', '/graphics', '/desktop/raw', '/desktop/no-ui', '/desktop/egui', '/desktop/gpui', '/desktop/iced', '/desktop/slint', '/web', '/mobile/bridge']
+    directories: ['/', '/research', '/graphics', '/desktop/raw', '/desktop/no-ui', '/desktop/egui', '/desktop/gpui', '/desktop/iced', '/desktop/slint', '/web', '/mobile/bridge', '/server']
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
