@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ebbstreet-egui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[dependencies]
+ebbstreet-engine = { path = "../../crates/engine" }
+ebbstreet-graphics = { path = "../../graphics", features = ["window"] }
+ebbstreet-storage = { path = "../../crates/storage" }
+egui = { version = "=0.38.1", features = ["bytemuck", "default_fonts"] }
+egui-winit = { version = "=0.38.1", default-features = false, features = ["x11", "wayland"] }
+wgpu = "=31.0.1"
+winit = "=0.30.13"
+bytemuck = "=1.25.2"
+
+[lints.rust]
+unsafe_code = "forbid"
