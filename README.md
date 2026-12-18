@@ -55,6 +55,11 @@ cargo audit --deny warnings
 cargo install --locked cargo-llvm-cov --version 0.9.4
 rustup toolchain install nightly-2026-12-18 --profile minimal --component llvm-tools-preview
 cargo +nightly-2026-12-18 llvm-cov --branch --workspace --locked --summary-only
+# For the regression gates, run these four lines in Bash with jq installed.
+bash scripts/tests/coverage.sh
+bash scripts/coverage.sh
+bash scripts/coverage.sh research
+bash scripts/coverage.sh server
 cargo install --locked cargo-mutants --version 27.1.0
 cargo mutants --workspace -j 2
 ```

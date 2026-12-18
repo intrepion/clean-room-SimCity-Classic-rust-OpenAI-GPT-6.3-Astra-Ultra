@@ -20,3 +20,16 @@ On Linux or macOS install jq and the coverage tools listed in the README and run
 There are no manual source exclusions within the three root packages. Integration test harnesses exercise production code but do not contribute to the denominator. Other workspaces have separate build graphs and are outside this measurement. Their coverage must be disclosed separately. The dated nightly only supplies the currently unstable branch counters. Run ordinary builds and benchmarks on the stable toolchain.
 
 Mutation tests run in disposable copies. The repository configuration honors gitignore so unrelated build artifacts, saves and measurement directories stay out of those copies. No mutants are filtered out by project policy.
+
+## Research and service gates
+
+The research tool and server have independent locked workspaces. Use the coverage tools from the README in a Git checkout. The check requires each tracked Rust source under the selected workspace's src directory to appear in the report. For these two workspaces, compare exact line and branch fractions against independently measured baselines.
+
+| Workspace | Lines | Branches |
+| --- | ---: | ---: |
+| Research | 618 / 675 | 106 / 137 |
+| Server | 297 / 327 | 53 / 62 |
+
+These are Linux measurements on the pinned nightly. A new test runs the research CLI against an isolated clean checkout and the same checkout with a local change. This covers both classification paths regardless of the developer's working tree. A previous check varied by one branch with checkout status. The server's transport tests exercise the real router in-process. The executable's configuration and shutdown paths are partly uncovered.
+
+Do not round down a coverage threshold to pass a change. Inspect missing files, toolchain differences and uncovered branches. Raise the recorded floor with verified improvements. Neither workspace filters handwritten source files. The standard llvm-cov report omits the test harnesses, build scripts and generated Protobuf bindings. These are outside the application-source denominator. Check the generator by compiling the schema and testing both wire formats. Reports are written to each workspace's target/coverage.json. The other client workspaces and foreign-language UI code still need independent instrumentation.

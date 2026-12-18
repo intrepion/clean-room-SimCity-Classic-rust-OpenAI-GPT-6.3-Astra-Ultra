@@ -29,6 +29,9 @@ jobs:
       - run: rustup toolchain install nightly-2026-12-18 --profile minimal --component llvm-tools-preview
       - run: cargo install cargo-llvm-cov --locked --version 0.9.4
       - run: bash scripts/coverage.sh
+      - run: bash scripts/tests/coverage.sh
+      - run: bash scripts/coverage.sh research
+      - run: bash scripts/coverage.sh server
   research:
     runs-on: ubuntu-latest
     defaults:

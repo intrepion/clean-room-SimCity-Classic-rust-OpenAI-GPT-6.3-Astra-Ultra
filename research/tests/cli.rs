@@ -221,3 +221,65 @@ fn writes_self_contained_comparison_and_preserves_previous_charts() {
     assert!(!command.output().unwrap().status.success());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn the_report_distinguishes_clean_and_modified_revisions() {
+    let root = output_dir("revision");
+    fs::create_dir(&root).unwrap();
+    let checkout = root.join("checkout");
+    fs::create_dir(&checkout).unwrap();
+    for args in [
+        &["init", "--quiet"][..],
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgSign=false",
+            "commit",
+            "--quiet",
+            "--allow-empty",
+            "-m",
+            "fixture",
+        ],
+    ] {
+        assert!(
+            Command::new("git")
+                .current_dir(&checkout)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .arg("-c")
+                .arg("core.hooksPath=disabled-hooks")
+                .args(args)
+                .status()
+                .unwrap()
+                .success()
+        );
+    }
+    for dirty in [false, true] {
+        if dirty {
+            fs::write(checkout.join("change.rs"), "fn main() {}").unwrap();
+        }
+        let dir = root.join(dirty.to_string());
+        let output = tool()
+            .env("GIT_DIR", checkout.join(".git"))
+            .env("GIT_WORK_TREE", &checkout)
+            .env_remove("GIT_INDEX_FILE")
+            .arg("run")
+            .arg(&dir)
+            .arg("save")
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let data: Value =
+            serde_json::from_slice(&fs::read(dir.join("results.json")).unwrap()).unwrap();
+        assert!(data["revision"].is_string());
+        assert_eq!(data["dirty"], dirty);
+        if dirty {
+            assert_eq!(data["classification"], "development");
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}
