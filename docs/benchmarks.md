@@ -55,3 +55,19 @@ Each plotted observation is the batch duration divided by its operation count. R
 Use a clean revision, the same physical machine, a fixed power policy and an uninstrumented release build. Stop unrelated work. Alternate revisions across repeat sessions and retain all results. Never mix coverage, profiling or noisy hosted CI runs into primary comparisons. Debug builds, modified checkouts and unknown revisions receive a development label. A release label alone does not certify controlled hardware. The runner obtains the revision from the build checkout at invocation. Rebuild with the documented Cargo command after any checkout change.
 
 Missing environment values are null. The runner captures the CPU model, available parallelism, kernel and Linux CPU 0 governor where available, plus compiler, target, profile, optimization level and Rust flags. Record additional hardware, power and thermal details with the retained run. GPU backend, display and driver settings do not apply to the headless workloads. Disk I/O, power, allocation, memory, UI, network and build costs remain unmeasured by this suite. No threshold has been calibrated on controlled hardware. CI exercises correctness only.
+
+## Complete local study
+
+Use Bash from the repository root. The following runs all three timed workloads and the six desktop graph inspections. It can run without a graphics session.
+
+```bash
+bash scripts/measure.sh results/first-run
+```
+
+On a graphical host, add `--replay` to build all six clients in their own release workspaces and check each graphical result. Use the native prerequisites in the README and allow substantial disk space for separate build directories. Use a fresh output directory every time.
+
+```bash
+bash scripts/measure.sh results/with-windows --replay
+```
+
+The timer covers only simulation and the two in-memory serialization jobs. After collecting these samples, the script gathers the desktop dependency and source information in `desktop.json` and produces [an interactive desktop report](desktop-report.md) in `desktop.html`. Without replay it reads any existing binary sizes, even if stale. Inspect per-client errors. With replay it exits unsuccessfully on a failed graphical verification, preserving the diagnostic report when one was produced. All reports open directly as local files. Run `bash scripts/tests/measure.sh` for the headless orchestration check. With a display, run `bash scripts/tests/graphical.sh` as well. These script checks use temporary directories and require jq.
