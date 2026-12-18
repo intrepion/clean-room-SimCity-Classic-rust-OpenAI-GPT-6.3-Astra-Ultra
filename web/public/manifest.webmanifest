@@ -1,0 +1,10 @@
+{
+  "name": "Ebbstreet · Bellwether Cut",
+  "short_name": "Ebbstreet",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f0dc",
+  "theme_color": "#153942",
+  "icons": [{ "src": "./light.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,8 @@
+node_modules/
+.astro/
+dist/
+target/
+src/generated/
+playwright-report/
+test-results/
+.install.log

@@ -109,3 +109,28 @@ cargo test --locked --manifest-path desktop/no-ui/Cargo.toml
 ```
 
 See [graphics and smoke tests](docs/graphics.md) for adapter requirements and diagnostic readbacks. If automatic GPU selection fails on Linux, try setting `WGPU_BACKEND=gl` before launching. Use `cargo clean --manifest-path desktop/raw/Cargo.toml`, `cargo clean --manifest-path desktop/no-ui/Cargo.toml` and `cargo clean --manifest-path graphics/Cargo.toml` independently.
+
+## Play in the browser
+
+Install [Node.js 26.15.1 LTS](https://nodejs.org/dist/v26.15.1/) with npm 11.21.3 and the Rust prerequisites above. Use the following from the repository root in Bash, zsh or PowerShell.
+
+```sh
+cd web
+cargo install wasm-bindgen-cli --locked --version 0.2.130
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+Open the printed localhost address. Select **Ferry** to preview how many workers reach the bakery at each tide. Choose **Build** and then **Play**. Use **Next tide** to settle a shift instantly. The book icon explains the economy. The game begins paused. Use **Saves** to save a copy, load, export or import. No server account is needed. For offline use, visit the production build once and let its service worker finish installing. Keep the same URL. Export before clearing browser data.
+
+For development use `npm run dev`. Rebuild the Wasm bundle with `npm run wasm` after editing Rust. To test from `web/` after the production build, use the following.
+
+```sh
+npm audit
+npx playwright install chromium
+npm test
+cd ..
+```
+
+On Linux, use `npx playwright install --with-deps chromium` to install missing browser libraries. GitHub Actions builds and tests under the repository name. Only a push to main can deploy to Pages. [Web instructions](docs/web.md) cover path overrides, storage, browser fallbacks and offline troubleshooting.
