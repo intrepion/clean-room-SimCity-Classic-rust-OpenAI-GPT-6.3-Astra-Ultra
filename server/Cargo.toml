@@ -15,7 +15,7 @@ unsafe_code = "forbid"
 [dependencies]
 ebbstreet-engine = { path = "../crates/engine" }
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio", "json"] }
-buffa = { version = "=0.9.2", features = ["json"] }
+buffa = { version = "=0.10.0", features = ["json"] }
 connectrpc = { version = "=0.10.0", default-features = false, features = ["axum", "json"] }
 rusqlite = { version = "=0.44.0", features = ["bundled"] }
 serde = { version = "=1.0.230", features = ["derive"] }
